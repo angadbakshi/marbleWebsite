@@ -18,6 +18,7 @@ import WhatsAppFloater from './components/WhatsAppFloater';
 import SEOHead from './components/SEOHead';
 import GoogleAnalytics from './components/GoogleAnalytics';
 import { GlobalStructuredData } from './components/StructuredData';
+import ThemeProvider from './components/ThemeProvider';
 import ProductPage from './pages/ProductPage';
 import BlogsPage from './pages/BlogsPage';
 import BlogPostPage from './pages/BlogPostPage';
@@ -68,6 +69,7 @@ export default function App() {
   return (
     <HelmetProvider>
       <SiteSettingsProvider>
+        <ThemeProvider />
         <BrowserRouter>
           <GoogleAnalytics />
           <Routes>

@@ -26,7 +26,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border">
+    <section data-cms-section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border">
       <div className="max-w-7xl mx-auto text-center">
         <motion.h2 
           initial={{ opacity: 0, y: 10 }}

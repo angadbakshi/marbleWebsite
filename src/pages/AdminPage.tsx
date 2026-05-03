@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen, Mail, Users, Settings, GripVertical } from 'lucide-react';
 import { SETTINGS_DEFAULTS, SiteSettings, useSiteSettings } from '../context/SiteSettings';
+import { SERIF_FONTS, SANS_FONTS } from '../components/ThemeProvider';
 
 // ---- Types ----
 interface Product {
@@ -1616,6 +1617,147 @@ function SiteSettingsTab({
         <code className="text-stone-700">/llms.txt</code> — plain-text site summary for LLM crawlers<br />
         <code className="text-stone-700">/sitemap.xml</code> — XML sitemap for search engines<br />
         <code className="text-stone-700">/robots.txt</code> — crawler rules referencing both above
+      </div>
+
+      {/* Theme & Design */}
+      <SectionTitle title="Theme & Design" />
+      <p className="text-[10px] font-sans text-stone-400 uppercase tracking-[0.3em] mb-6">
+        Changes apply live to the entire site after saving.
+      </p>
+
+      {/* Colors */}
+      <p className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-500 mb-3">Colours</p>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        {[
+          { key: 'theme.colorBg', label: 'Page Background' },
+          { key: 'theme.colorNavBg', label: 'Navbar Background' },
+          { key: 'theme.colorText', label: 'Body Text' },
+          { key: 'theme.colorAccent', label: 'Accent / Buttons' },
+          { key: 'theme.colorBorder', label: 'Border Colour' },
+        ].map(({ key, label }) => {
+          const val = key.split('.').reduce((o: any, k) => o?.[k], settings) ?? '#121212';
+          return (
+            <div key={key}>
+              <label className={lc}>{label}</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={val.startsWith('rgba') ? '#121212' : val}
+                  onChange={e => set(key, e.target.value)}
+                  className="w-10 h-9 border border-stone-200 cursor-pointer p-0.5 bg-white"
+                />
+                <input
+                  className={`${ic} flex-1 min-w-0 font-mono text-xs`}
+                  value={val}
+                  onChange={e => set(key, e.target.value)}
+                  placeholder="#121212 or rgba(…)"
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Typography */}
+      <p className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-500 mb-3">Typography</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label className={lc}>Serif Font <span className="text-stone-400 normal-case">(headings)</span></label>
+          <select className={ic} value={settings.theme?.fontSerif ?? 'Noto Serif'} onChange={e => set('theme.fontSerif', e.target.value)}>
+            {SERIF_FONTS.map(f => <option key={f}>{f}</option>)}
+          </select>
+          <p className="mt-1 font-sans text-[9px] text-stone-300" style={{ fontFamily: `"${settings.theme?.fontSerif ?? 'Noto Serif'}", serif` }}>
+            The quick brown fox jumps over the lazy dog — 1984
+          </p>
+        </div>
+        <div>
+          <label className={lc}>Sans Font <span className="text-stone-400 normal-case">(body text, labels)</span></label>
+          <select className={ic} value={settings.theme?.fontSans ?? 'Manrope'} onChange={e => set('theme.fontSans', e.target.value)}>
+            {SANS_FONTS.map(f => <option key={f}>{f}</option>)}
+          </select>
+          <p className="mt-1 font-sans text-[9px] text-stone-300" style={{ fontFamily: `"${settings.theme?.fontSans ?? 'Manrope'}", sans-serif` }}>
+            The quick brown fox jumps over the lazy dog — 1984
+          </p>
+        </div>
+      </div>
+
+      {/* Sizes */}
+      <p className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-500 mb-3">Sizes & Spacing</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div>
+          <label className={lc}>Hero Headline Size <span className="text-stone-400">({settings.theme?.heroFontSize ?? '72'}px)</span></label>
+          <input
+            type="range" min="40" max="120" step="2"
+            value={settings.theme?.heroFontSize ?? '72'}
+            onChange={e => set('theme.heroFontSize', e.target.value)}
+            className="w-full accent-stone-900"
+          />
+          <div className="flex justify-between font-sans text-[9px] text-stone-300 mt-0.5"><span>40px</span><span>120px</span></div>
+        </div>
+        <div>
+          <label className={lc}>Section Vertical Padding <span className="text-stone-400">({settings.theme?.sectionPadding ?? '96'}px)</span></label>
+          <input
+            type="range" min="32" max="192" step="8"
+            value={settings.theme?.sectionPadding ?? '96'}
+            onChange={e => set('theme.sectionPadding', e.target.value)}
+            className="w-full accent-stone-900"
+          />
+          <div className="flex justify-between font-sans text-[9px] text-stone-300 mt-0.5"><span>32px</span><span>192px</span></div>
+        </div>
+      </div>
+
+      {/* Button style */}
+      <p className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-500 mb-3">Button Style</p>
+      <div className="flex gap-3 mb-6">
+        {(['sharp', 'rounded', 'pill'] as const).map(style => (
+          <button
+            key={style}
+            type="button"
+            onClick={() => set('theme.buttonStyle', style)}
+            className={`px-5 py-2.5 font-sans text-[10px] font-bold uppercase tracking-[0.2em] border transition-all ${
+              (settings.theme?.buttonStyle ?? 'sharp') === style
+                ? 'border-stone-900 bg-stone-900 text-white'
+                : 'border-stone-200 text-stone-500 hover:border-stone-400'
+            }`}
+            style={{
+              borderRadius: style === 'pill' ? '999px' : style === 'rounded' ? '8px' : '0px',
+            }}
+          >
+            {style.charAt(0).toUpperCase() + style.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {/* Live preview swatch */}
+      <div
+        className="border border-stone-200 p-6 mb-6"
+        style={{
+          backgroundColor: settings.theme?.colorBg || '#FAF9F6',
+          color: settings.theme?.colorText || '#121212',
+        }}
+      >
+        <p className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-400 mb-4">Preview</p>
+        <h3
+          className="text-3xl italic tracking-tighter mb-3"
+          style={{ fontFamily: `"${settings.theme?.fontSerif || 'Noto Serif'}", serif`, fontSize: `${Math.round(Number(settings.theme?.heroFontSize ?? 72) * 0.5)}px` }}
+        >
+          Archival Stone.
+        </h3>
+        <p className="text-sm font-light mb-4" style={{ fontFamily: `"${settings.theme?.fontSans || 'Manrope'}", sans-serif` }}>
+          Premium natural stone for architectural masterpieces.
+        </p>
+        <button
+          className="px-5 py-2 text-[10px] font-bold uppercase tracking-widest border"
+          style={{
+            borderRadius: settings.theme?.buttonStyle === 'pill' ? '999px' : settings.theme?.buttonStyle === 'rounded' ? '8px' : '0px',
+            backgroundColor: settings.theme?.colorAccent || '#121212',
+            borderColor: settings.theme?.colorAccent || '#121212',
+            color: '#fff',
+            fontFamily: `"${settings.theme?.fontSans || 'Manrope'}", sans-serif`,
+          }}
+        >
+          Explore the Archive
+        </button>
       </div>
 
       {/* Bottom save */}

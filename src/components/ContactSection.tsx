@@ -36,7 +36,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border" id="contact">
+    <section data-cms-section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border" id="contact">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-start">
         <div>
           <div className="flex items-center gap-4 mb-8">

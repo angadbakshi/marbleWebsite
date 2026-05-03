@@ -27,7 +27,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF9F6] border-b border-editorial-border py-6 lg:py-8 h-auto flex items-center">
+    <header className="sticky top-0 z-50 w-full border-b border-editorial-border py-6 lg:py-8 h-auto flex items-center" style={{ backgroundColor: 'var(--color-editorial-nav-bg, #FAF9F6)' }}>
       <nav className="max-w-7xl mx-auto w-full px-6 md:px-12 flex justify-between items-baseline">
         <div className="flex flex-col cursor-pointer" onClick={() => navigate('/')}>
           <span className="text-[10px] font-bold uppercase tracking-[0.4em] mb-1 opacity-40">{s.brand.tagline}</span>
@@ -69,7 +69,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 w-full bg-[#FAF9F6] border-b border-editorial-border px-6 py-12 flex flex-col items-center space-y-8 md:hidden font-bold text-[11px] uppercase tracking-[0.3em]"
+            className="absolute top-full left-0 w-full border-b border-editorial-border px-6 py-12 flex flex-col items-center space-y-8 md:hidden font-bold text-[11px] uppercase tracking-[0.3em]" style={{ backgroundColor: 'var(--color-editorial-nav-bg, #FAF9F6)' }}
           >
             <button onClick={() => { goToCollection(); setIsMobileMenuOpen(false); }} className="text-stone-400">Collection</button>
             <button onClick={() => { navigate('/blog'); setIsMobileMenuOpen(false); }} className="text-stone-400">Journal</button>

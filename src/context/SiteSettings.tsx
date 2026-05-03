@@ -60,6 +60,19 @@ export interface SiteSettings {
   whatsapp: { number: string; message: string };
   categories: string[];
   analytics: { googleAnalyticsId: string };
+  theme: {
+    colorBg: string;
+    colorText: string;
+    colorAccent: string;
+    colorBorder: string;
+    colorNavBg: string;
+    fontSerif: string;
+    fontSans: string;
+    borderRadius: string;
+    heroFontSize: string;
+    sectionPadding: string;
+    buttonStyle: 'sharp' | 'rounded' | 'pill';
+  };
   aeo: {
     siteUrl: string;
     organizationType: string;
@@ -169,6 +182,19 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
   },
   categories: ['Marble', 'Granite', 'Quartzite', 'Limestone', 'Other'],
   analytics: { googleAnalyticsId: '' },
+  theme: {
+    colorBg: '#FAF9F6',
+    colorText: '#121212',
+    colorAccent: '#121212',
+    colorBorder: 'rgba(18,18,18,0.05)',
+    colorNavBg: '#FAF9F6',
+    fontSerif: 'Noto Serif',
+    fontSans: 'Manrope',
+    borderRadius: '0',
+    heroFontSize: '72',
+    sectionPadding: '96',
+    buttonStyle: 'sharp',
+  },
   aeo: {
     siteUrl: '',
     organizationType: 'LocalBusiness',

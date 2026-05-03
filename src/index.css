@@ -39,3 +39,23 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* CMS theme variable fallbacks */
+:root {
+  --cms-hero-font-size: clamp(64px, 10vw, 120px);
+  --cms-section-padding: 96px;
+  --cms-btn-radius: 0px;
+  --color-editorial-accent: #121212;
+  --color-editorial-nav-bg: #FAF9F6;
+}
+
+/* Apply section padding via CSS var */
+[data-cms-section] {
+  padding-top: var(--cms-section-padding) !important;
+  padding-bottom: var(--cms-section-padding) !important;
+}
+
+/* Apply button radius via CSS var */
+[data-cms-btn] {
+  border-radius: var(--cms-btn-radius) !important;
+}

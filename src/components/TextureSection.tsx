@@ -7,7 +7,7 @@ export default function TextureSection() {
   const bodyLines = s.texture.body.split('\n');
 
   return (
-    <section className="bg-[#121212] py-24 md:py-32 text-white overflow-hidden relative border-y border-white/5">
+    <section data-cms-section className="bg-[#121212] py-24 md:py-32 text-white overflow-hidden relative border-y border-white/5">
       <div className="absolute right-0 top-0 h-full w-full lg:w-1/2 opacity-30 lg:opacity-50">
         <img 
           alt="Stone Texture Detail" 

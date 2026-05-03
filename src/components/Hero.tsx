@@ -17,7 +17,8 @@ export default function Hero() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2 }}
             viewport={{ once: true }}
-            className="font-serif text-[64px] md:text-[100px] lg:text-[120px] leading-[0.85] italic tracking-tighter mb-12"
+            className="font-serif leading-[0.85] italic tracking-tighter mb-12"
+            style={{ fontSize: 'var(--cms-hero-font-size, clamp(64px,10vw,120px))' }}
           >
             {headlineLines.map((line, i) => (
               <span key={i}>{line}{i < headlineLines.length - 1 && <br />}</span>
@@ -38,6 +39,7 @@ export default function Hero() {
                 ))}
               </p>
               <button 
+                data-cms-btn
                 className="text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-2 hover:translate-x-2 transition-transform w-fit"
                 onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' })}
               >
