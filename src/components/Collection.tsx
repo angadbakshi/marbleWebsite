@@ -9,7 +9,7 @@ interface Stone {
   origin: string;
   category: string;
   featured: boolean;
-  image: string;
+  images: string[];
 }
 
 const CATEGORIES = ["All Stones", "Marble", "Granite", "Quartzite"];
@@ -74,7 +74,7 @@ export default function Collection() {
                 transition={{ duration: 1, ease: [0.33, 1, 0.68, 1] }}
                 alt={stone.name} 
                 className={`w-full object-cover transition-opacity group-hover:opacity-90 ${stone.featured ? 'lg:aspect-[16/9]' : 'aspect-square'}`}
-                src={stone.image}
+                src={stone.images?.[0] ?? ''}
               />
             </div>
             

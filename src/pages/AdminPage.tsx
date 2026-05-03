@@ -9,7 +9,8 @@ interface Product {
   origin: string;
   category: string;
   featured: boolean;
-  image: string;
+  images: string[];
+  videos: string[];
   description: string;
   finish: string;
   thickness: string;
@@ -44,7 +45,7 @@ interface Subscriber {
 
 const BLANK_PRODUCT: Omit<Product, 'id'> = {
   name: '', origin: '', category: 'Marble', featured: false,
-  image: '', description: '', finish: '', thickness: '', slabSize: '', applications: '',
+  images: [], videos: [], description: '', finish: '', thickness: '', slabSize: '', applications: '',
 };
 
 const BLANK_BLOG: Omit<Blog, 'id'> = {
@@ -137,35 +138,107 @@ function ProductForm({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [imageMode, setImageMode] = useState<'url' | 'file'>('url');
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
+  const [videoUrlInput, setVideoUrlInput] = useState('');
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+
+  function addImage(url: string) {
+    if (!url.trim()) return;
+    setForm(f => ({ ...f, images: [...f.images, url.trim()] }));
+  }
+
+  function removeImage(idx: number) {
+    setForm(f => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
+  }
+
+  function addVideo(url: string) {
+    if (!url.trim()) return;
+    setForm(f => ({ ...f, videos: [...(f.videos ?? []), url.trim()] }));
+  }
+
+  function removeVideo(idx: number) {
+    setForm(f => ({ ...f, videos: (f.videos ?? []).filter((_, i) => i !== idx) }));
+  }
+
+  function handleDragStart(idx: number) {
+    setDragIdx(idx);
+  }
+
+  function handleDragOver(e: React.DragEvent, idx: number) {
+    e.preventDefault();
+    if (dragIdx === null || dragIdx === idx) return;
+    setForm(f => {
+      const imgs = [...f.images];
+      const [moved] = imgs.splice(dragIdx, 1);
+      imgs.splice(idx, 0, moved);
+      return { ...f, images: imgs };
+    });
+    setDragIdx(idx);
+  }
+
+  function handleDragEnd() {
+    setDragIdx(null);
+  }
 
   function set(field: string, value: any) {
     setForm(f => ({ ...f, [field]: value }));
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     setUploading(true);
     setError('');
     try {
-      const fd = new FormData();
-      fd.append('image', file);
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd,
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
-        throw new Error(err.error || 'Upload failed');
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('image', file);
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Upload failed' }));
+          throw new Error(err.error || 'Upload failed');
+        }
+        const { url } = await res.json();
+        addImage(url);
       }
-      const { url } = await res.json();
-      set('image', url);
     } catch (err: any) {
       setError(err.message);
     } finally {
       setUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleVideoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    setUploadingVideo(true);
+    setError('');
+    try {
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('video', file);
+        const res = await fetch('/api/upload/video', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Upload failed' }));
+          throw new Error(err.error || 'Upload failed');
+        }
+        const { url } = await res.json();
+        addVideo(url);
+      }
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setUploadingVideo(false);
       e.target.value = '';
     }
   }
@@ -230,48 +303,117 @@ function ProductForm({
         </div>
       </div>
 
-      {/* Image field */}
+      {/* Images */}
       <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400">Image</label>
-          <div className="flex gap-3">
-            <button type="button" onClick={() => setImageMode('url')}
-              className={`font-sans text-[9px] font-bold uppercase tracking-[0.2em] pb-0.5 transition-all ${imageMode === 'url' ? 'text-stone-900 border-b border-stone-900' : 'text-stone-400 hover:text-stone-600'}`}>
-              URL
-            </button>
-            <button type="button" onClick={() => setImageMode('file')}
-              className={`font-sans text-[9px] font-bold uppercase tracking-[0.2em] pb-0.5 transition-all ${imageMode === 'file' ? 'text-stone-900 border-b border-stone-900' : 'text-stone-400 hover:text-stone-600'}`}>
-              Upload File
-            </button>
-          </div>
-        </div>
+        <label className={labelClass}>Images <span className="normal-case font-normal text-stone-300">(first = featured · drag to reorder)</span></label>
 
-        {imageMode === 'url' ? (
+        {/* Draggable thumbnails */}
+        {form.images.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {form.images.map((img, i) => (
+              <div
+                key={i}
+                draggable
+                onDragStart={() => handleDragStart(i)}
+                onDragOver={e => handleDragOver(e, i)}
+                onDragEnd={handleDragEnd}
+                className={`relative group cursor-grab active:cursor-grabbing border-2 overflow-hidden transition-all ${
+                  dragIdx === i ? 'opacity-40 scale-95' : 'opacity-100'
+                } ${i === 0 ? 'border-stone-900' : 'border-stone-200'}`}
+                style={{ width: 72, height: 72 }}
+              >
+                <img src={img} alt="" className="w-full h-full object-cover" />
+                {i === 0 && (
+                  <span className="absolute bottom-0 left-0 right-0 bg-stone-900/80 text-white text-[8px] font-bold uppercase tracking-wider text-center py-0.5">
+                    Featured
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute top-0.5 right-0.5 bg-white/90 text-stone-600 hover:text-red-600 rounded-full w-4 h-4 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs leading-none"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Add via URL */}
+        <div className="flex gap-2 mb-2">
           <input
             type="url"
-            value={form.image}
-            onChange={e => set('image', e.target.value)}
-            placeholder="https://..."
-            className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
+            value={urlInput}
+            onChange={e => setUrlInput(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addImage(urlInput); setUrlInput(''); } }}
+            placeholder="Paste image URL and press Enter or Add"
+            className="flex-1 border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
           />
-        ) : (
-          <label className={`flex items-center justify-center w-full border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-5 cursor-pointer hover:border-stone-400 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={handleFileChange} />
-            <span className="font-sans text-xs text-stone-400 text-center">
-              {uploading ? 'Uploading…' : 'Click to choose an image (JPEG, PNG, WebP — max 10 MB)'}
-            </span>
-          </label>
-        )}
+          <button
+            type="button"
+            onClick={() => { addImage(urlInput); setUrlInput(''); }}
+            className="border border-stone-300 px-3 py-2 font-sans text-[10px] font-bold uppercase tracking-widest text-stone-600 hover:border-stone-600 transition-colors"
+          >
+            Add
+          </button>
+        </div>
 
-        {form.image && (
-          <div className="mt-2 flex items-center gap-3">
-            <img src={form.image} alt="preview" className="w-16 h-16 object-cover border border-stone-200" onError={e => (e.currentTarget.style.display = 'none')} />
-            <div className="flex-1 min-w-0">
-              <p className="font-sans text-[10px] text-stone-400 truncate">{form.image}</p>
-              <button type="button" onClick={() => set('image', '')} className="font-sans text-[9px] text-red-400 hover:text-red-600 mt-0.5">Remove</button>
-            </div>
+        {/* Add via file upload */}
+        <label className={`flex items-center justify-center w-full border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-4 cursor-pointer hover:border-stone-400 transition-colors ${
+          uploading ? 'opacity-50 pointer-events-none' : ''
+        }`}>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only" onChange={handleFileChange} />
+          <span className="font-sans text-xs text-stone-400 text-center">
+            {uploading ? 'Uploading…' : 'Click to upload image(s) — JPEG, PNG, WebP, max 10 MB each'}
+          </span>
+        </label>
+      </div>
+
+      {/* Videos */}
+      <div>
+        <label className={labelClass}>Videos <span className="normal-case font-normal text-stone-300">(MP4, MOV, WebM — max 200 MB)</span></label>
+
+        {(form.videos ?? []).length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-3">
+            {(form.videos ?? []).map((vid, i) => (
+              <div key={i} className="relative group border border-stone-200 bg-stone-50 flex items-center gap-2 px-3 py-2 max-w-full">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-stone-400 shrink-0"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span className="font-sans text-xs text-stone-500 truncate max-w-[180px]">{vid.split('/').pop()}</span>
+                <button
+                  type="button"
+                  onClick={() => removeVideo(i)}
+                  className="text-stone-300 hover:text-red-500 transition-colors ml-1 text-sm leading-none"
+                >×</button>
+              </div>
+            ))}
           </div>
         )}
+
+        <div className="flex gap-2 mb-2">
+          <input
+            type="url"
+            value={videoUrlInput}
+            onChange={e => setVideoUrlInput(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addVideo(videoUrlInput); setVideoUrlInput(''); } }}
+            placeholder="Paste video URL and press Enter or Add"
+            className="flex-1 border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
+          />
+          <button
+            type="button"
+            onClick={() => { addVideo(videoUrlInput); setVideoUrlInput(''); }}
+            className="border border-stone-300 px-3 py-2 font-sans text-[10px] font-bold uppercase tracking-widest text-stone-600 hover:border-stone-600 transition-colors"
+          >
+            Add
+          </button>
+        </div>
+
+        <label className={`flex items-center justify-center w-full border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-4 cursor-pointer hover:border-stone-400 transition-colors ${uploadingVideo ? 'opacity-50 pointer-events-none' : ''}`}>
+          <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo" multiple className="sr-only" onChange={handleVideoFileChange} />
+          <span className="font-sans text-xs text-stone-400 text-center">
+            {uploadingVideo ? 'Uploading…' : 'Click to upload video(s) — MP4, MOV, WebM, max 200 MB each'}
+          </span>
+        </label>
       </div>
 
       <div>
@@ -298,7 +440,7 @@ function ProductForm({
       </div>
       {error && <p className="font-sans text-xs text-red-500">{error}</p>}
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={saving || uploading} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
+        <button type="submit" disabled={saving || uploading || uploadingVideo} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
           <Check size={14} />{saving ? 'Saving…' : 'Save'}
         </button>
         <button type="button" onClick={onCancel} className="flex items-center gap-2 border border-stone-200 text-stone-500 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:border-stone-400 transition-all">
@@ -512,7 +654,7 @@ export default function AdminPage() {
             <div className="space-y-2">
               {products.map(p => (
                 <div key={p.id} className="flex items-center gap-4 border border-stone-200 bg-white px-5 py-4 group">
-                  <img src={p.image} alt={p.name} className="w-12 h-12 object-cover flex-shrink-0 bg-stone-100" />
+                  <img src={p.images?.[0] ?? ''} alt={p.name} className="w-12 h-12 object-cover flex-shrink-0 bg-stone-100" />
                   <div className="flex-1 min-w-0">
                     <div className="font-serif text-base italic text-stone-900 truncate">{p.name}</div>
                     <div className="font-sans text-[9px] text-stone-400 uppercase tracking-[0.2em]">{p.category} · {p.origin}</div>

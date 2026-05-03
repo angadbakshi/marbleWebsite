@@ -43,6 +43,15 @@ const upload = multer({
   },
 });
 
+const videoUpload = multer({
+  storage,
+  limits: { fileSize: 200 * 1024 * 1024 }, // 200 MB
+  fileFilter: (_req, file, cb) => {
+    if (/^video\/(mp4|quicktime|webm|x-msvideo)$/.test(file.mimetype)) cb(null, true);
+    else cb(new Error('Only MP4, MOV, WebM or AVI videos are allowed'));
+  },
+});
+
 // --- Data helpers ---
 const dataDir = path.join(__dirname, 'data');
 const productsFile = path.join(dataDir, 'products.json');
@@ -85,6 +94,11 @@ app.post('/api/auth/login', (req, res) => {
 
 // --- Upload route ---
 app.post('/api/upload', requireAuth, upload.single('image'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  res.json({ url: `/uploads/${req.file.filename}` });
+});
+
+app.post('/api/upload/video', requireAuth, videoUpload.single('video'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   res.json({ url: `/uploads/${req.file.filename}` });
 });

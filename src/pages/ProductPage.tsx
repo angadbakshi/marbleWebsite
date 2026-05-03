@@ -12,7 +12,8 @@ interface Product {
   origin: string;
   category: string;
   featured: boolean;
-  image: string;
+  images: string[];
+  videos: string[];
   description: string;
   finish: string;
   thickness: string;
@@ -25,11 +26,33 @@ export default function ProductPage() {
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  function getYouTubeEmbedUrl(url: string): string | null {
+    try {
+      const u = new URL(url);
+      let videoId: string | null = null;
+      if (u.hostname === 'youtu.be') {
+        videoId = u.pathname.slice(1).split('?')[0];
+      } else if (u.hostname.includes('youtube.com')) {
+        if (u.pathname === '/watch') {
+          videoId = u.searchParams.get('v');
+        } else if (u.pathname.startsWith('/embed/')) {
+          videoId = u.pathname.split('/embed/')[1].split('?')[0];
+        } else if (u.pathname.startsWith('/shorts/')) {
+          videoId = u.pathname.split('/shorts/')[1].split('?')[0];
+        }
+      }
+      return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+    } catch {
+      return null;
+    }
+  }
 
   useEffect(() => {
     fetch(`/api/products/${id}`)
       .then(r => r.json())
-      .then(data => { setProduct(data); setLoading(false); })
+      .then(data => { setProduct(data); setActiveIdx(0); setLoading(false); })
       .catch(() => setLoading(false));
   }, [id]);
 
@@ -72,13 +95,63 @@ export default function ProductPage() {
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
-          {/* Image */}
-          <div className="relative overflow-hidden bg-stone-100 aspect-[4/3] border border-stone-200">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
+          {/* Image gallery */}
+          <div className="flex flex-col gap-3">
+            <div className="relative overflow-hidden bg-stone-100 aspect-[4/3] border border-stone-200">
+              {product.images.length > 0 ? (
+                <img
+                  key={activeIdx}
+                  src={product.images[activeIdx]}
+                  alt={product.name}
+                  className="w-full h-full object-cover transition-opacity duration-300"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <span className="font-sans text-stone-300 text-xs uppercase tracking-widest">No image</span>
+                </div>
+              )}
+            </div>
+            {product.images.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto">
+                {product.images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveIdx(i)}
+                    className={`flex-shrink-0 w-16 h-16 border-2 overflow-hidden transition-all ${i === activeIdx ? 'border-stone-900' : 'border-transparent opacity-50 hover:opacity-80'}`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {product.videos?.length > 0 && (
+              <div className="flex flex-col gap-4 mt-2">
+                <span className="font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400">Video{product.videos.length > 1 ? 's' : ''}</span>
+                {product.videos.map((vid, i) => {
+                  const embedUrl = getYouTubeEmbedUrl(vid);
+                  return embedUrl ? (
+                    <div key={i} className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                      <iframe
+                        src={embedUrl}
+                        title={`Product video ${i + 1}`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="absolute inset-0 w-full h-full border border-stone-200"
+                      />
+                    </div>
+                  ) : (
+                    <video
+                      key={i}
+                      src={vid}
+                      controls
+                      playsInline
+                      className="w-full border border-stone-200 bg-black"
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Details */}
