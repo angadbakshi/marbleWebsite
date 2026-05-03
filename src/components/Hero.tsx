@@ -1,6 +1,11 @@
 import { motion } from 'motion/react';
+import { useSiteSettings } from '../context/SiteSettings';
 
 export default function Hero() {
+  const s = useSiteSettings();
+  const headlineLines = s.hero.headline.split('\n');
+  const subtextLines = s.hero.subtext.split('\n');
+
   return (
     <section className="relative min-h-[90vh] flex items-center px-6 md:px-12 max-w-7xl mx-auto py-10 lg:py-20">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center w-full">
@@ -14,7 +19,9 @@ export default function Hero() {
             viewport={{ once: true }}
             className="font-serif text-[64px] md:text-[100px] lg:text-[120px] leading-[0.85] italic tracking-tighter mb-12"
           >
-            Curated <br/> Material.
+            {headlineLines.map((line, i) => (
+              <span key={i}>{line}{i < headlineLines.length - 1 && <br />}</span>
+            ))}
           </motion.h1>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-12 max-w-2xl">
@@ -26,14 +33,15 @@ export default function Hero() {
               className="flex flex-col gap-6"
             >
               <p className="text-sm leading-relaxed text-editorial-text/80 font-medium">
-                An archival exploration into the rarest natural stone formations. 
-                Each slab is a geological manifesto of time, pressure, and silent architecture.
+                {subtextLines.map((line, i) => (
+                  <span key={i}>{line}{i < subtextLines.length - 1 && <br />}</span>
+                ))}
               </p>
               <button 
                 className="text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-2 hover:translate-x-2 transition-transform w-fit"
                 onClick={() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' })}
               >
-                Explore the Archive &rarr;
+                {s.hero.ctaLabel}
               </button>
             </motion.div>
             
@@ -44,9 +52,9 @@ export default function Hero() {
               viewport={{ once: true }}
               className="flex flex-col justify-end hidden sm:flex"
             >
-              <div className="text-[9px] uppercase tracking-widest font-bold mb-1 opacity-40">Primary Origins</div>
-              <p className="text-xs italic font-serif">Carrara, Tuscany — Italy</p>
-              <p className="text-xs italic font-serif tracking-tight">44.0793° N, 10.1026° E</p>
+              <div className="text-[9px] uppercase tracking-widest font-bold mb-1 opacity-40">{s.hero.originLabel}</div>
+              <p className="text-xs italic font-serif">{s.hero.originName}</p>
+              <p className="text-xs italic font-serif tracking-tight">{s.hero.originCoords}</p>
             </motion.div>
           </div>
         </div>
@@ -61,7 +69,7 @@ export default function Hero() {
           <img 
             alt="Hero Archival"
             className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzZuOtq3PFSEuc8zXuZ6D5xAP1MMCDPZaJcK99wNWJrk0B5U3-nWotQ22PzJugy8fAKyFQqrzAty4eXgOFSq8GFcIR7mgx6o7df6EjgP4CHKk6r4eT2qWvN1pLm4e1erLv4oryr1Bnvv_rEQ95KXkJJfYMIFz1RBY3LQ6w-LR0hwULMEfTeSgVFP7M6zZa0Jx_6yo97mUbphXGXmCFfobySmNQsFvtaZXGK6df48m0Ax-tzavnmDLbF78fLQoOuR1KqXdlhoUhOJ3P"
+            src={s.hero.imageUrl}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
           <div className="absolute bottom-8 left-8 text-white text-6xl font-serif italic opacity-70">01.</div>

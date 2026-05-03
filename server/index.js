@@ -58,6 +58,7 @@ const productsFile = path.join(dataDir, 'products.json');
 const blogsFile = path.join(dataDir, 'blogs.json');
 const enquiriesFile = path.join(dataDir, 'enquiries.json');
 const subscribersFile = path.join(dataDir, 'subscribers.json');
+const settingsFile = path.join(dataDir, 'settings.json');
 
 function readJSON(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -101,6 +102,16 @@ app.post('/api/upload', requireAuth, upload.single('image'), (req, res) => {
 app.post('/api/upload/video', requireAuth, videoUpload.single('video'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   res.json({ url: `/uploads/${req.file.filename}` });
+});
+
+// --- Settings routes ---
+app.get('/api/settings', (req, res) => {
+  res.json(readJSON(settingsFile));
+});
+
+app.put('/api/settings', requireAuth, (req, res) => {
+  writeJSON(settingsFile, req.body);
+  res.json(req.body);
 });
 
 // --- Products routes ---

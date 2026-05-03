@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen, Mail, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen, Mail, Users, Settings, GripVertical } from 'lucide-react';
+import { SETTINGS_DEFAULTS, SiteSettings, useSiteSettings } from '../context/SiteSettings';
 
 // ---- Types ----
 interface Product {
@@ -137,6 +138,8 @@ function ProductForm({
   const [form, setForm] = useState<Omit<Product, 'id'>>(initial ? { ...initial } : { ...BLANK_PRODUCT });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const s = useSiteSettings();
+  const categoryOptions = [...s.categories, ...(s.categories.includes(form.category) || !form.category ? [] : [form.category])];
   const [uploading, setUploading] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [urlInput, setUrlInput] = useState('');
@@ -292,7 +295,7 @@ function ProductForm({
             onChange={e => set('category', e.target.value)}
             className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
           >
-            {['Marble', 'Granite', 'Quartzite', 'Limestone', 'Other'].map(c => <option key={c}>{c}</option>)}
+            {categoryOptions.map(c => <option key={c}>{c}</option>)}
           </select>
         </div>
         <div className="flex items-end pb-2">
@@ -535,7 +538,7 @@ function BlogForm({
 export default function AdminPage() {
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('cms_token'));
-  const [tab, setTab] = useState<'products' | 'blogs' | 'enquiries' | 'subscribers'>('products');
+  const [tab, setTab] = useState<'products' | 'blogs' | 'enquiries' | 'subscribers' | 'settings'>('products');
 
   const [products, setProducts] = useState<Product[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -544,6 +547,9 @@ export default function AdminPage() {
 
   const [editingProduct, setEditingProduct] = useState<Product | 'new' | null>(null);
   const [editingBlog, setEditingBlog] = useState<Blog | 'new' | null>(null);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(SETTINGS_DEFAULTS);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
 
   const [deleteConfirm, setDeleteConfirm] = useState<{ type: 'product' | 'blog' | 'enquiry' | 'subscriber'; id: string } | null>(null);
 
@@ -570,8 +576,28 @@ export default function AdminPage() {
       .then(r => r.json()).then(setSubscribers).catch(() => {});
   }
 
+  function loadSettings() {
+    fetch('/api/settings').then(r => r.json()).then(data => setSiteSettings(prev => ({ ...prev, ...data }))).catch(() => {});
+  }
+
+  async function saveSettings() {
+    if (!token) return;
+    setSettingsSaving(true);
+    try {
+      await apiFetch('/api/settings', {
+        method: 'PUT',
+        headers: authHeaders(token),
+        body: JSON.stringify(siteSettings),
+      });
+      setSettingsSaved(true);
+      setTimeout(() => setSettingsSaved(false), 2500);
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
   useEffect(() => {
-    if (token) { loadProducts(); loadBlogs(); loadEnquiries(token); loadSubscribers(token); }
+    if (token) { loadProducts(); loadBlogs(); loadEnquiries(token); loadSubscribers(token); loadSettings(); }
   }, [token]);
 
   async function deleteItem(type: 'product' | 'blog' | 'enquiry' | 'subscriber', id: string) {
@@ -609,14 +635,14 @@ export default function AdminPage() {
 
       <div className="max-w-6xl mx-auto px-6 py-10">
         {/* Tabs */}
-        <div className="flex gap-8 border-b border-stone-200 mb-10">
-          {(['products', 'blogs', 'enquiries', 'subscribers'] as const).map(t => (
+        <div className="flex gap-8 border-b border-stone-200 mb-10 overflow-x-auto">
+          {(['products', 'blogs', 'enquiries', 'subscribers', 'settings'] as const).map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex items-center gap-2 pb-3 font-sans text-[10px] font-bold uppercase tracking-[0.3em] border-b-2 -mb-px transition-colors ${tab === t ? 'border-black text-black' : 'border-transparent text-stone-400 hover:text-black'}`}
+              className={`flex items-center gap-2 pb-3 font-sans text-[10px] font-bold uppercase tracking-[0.3em] border-b-2 -mb-px transition-colors whitespace-nowrap ${tab === t ? 'border-black text-black' : 'border-transparent text-stone-400 hover:text-black'}`}
             >
-              {t === 'products' ? <Package size={14} /> : t === 'blogs' ? <BookOpen size={14} /> : t === 'enquiries' ? <Mail size={14} /> : <Users size={14} />}
+              {t === 'products' ? <Package size={14} /> : t === 'blogs' ? <BookOpen size={14} /> : t === 'enquiries' ? <Mail size={14} /> : t === 'settings' ? <Settings size={14} /> : <Users size={14} />}
               {t}
               {t === 'enquiries' && enquiries.length > 0 && <span className="ml-1 bg-stone-900 text-white text-[8px] rounded-full px-1.5 py-0.5">{enquiries.length}</span>}
               {t === 'subscribers' && subscribers.length > 0 && <span className="ml-1 bg-stone-900 text-white text-[8px] rounded-full px-1.5 py-0.5">{subscribers.length}</span>}
@@ -774,6 +800,17 @@ export default function AdminPage() {
             </div>
           </div>
         )}
+        {/* Settings Tab */}
+        {tab === 'settings' && (
+          <SiteSettingsTab
+            settings={siteSettings}
+            onChange={setSiteSettings}
+            onSave={saveSettings}
+            saving={settingsSaving}
+            saved={settingsSaved}
+            token={token!}
+          />
+        )}
       </div>
 
       {/* Delete confirmation modal */}
@@ -799,6 +836,458 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ---- Site Settings Tab ----
+function SiteSettingsTab({
+  settings,
+  onChange,
+  onSave,
+  saving,
+  saved,
+  token,
+}: {
+  settings: SiteSettings;
+  onChange: (s: SiteSettings) => void;
+  onSave: () => void;
+  saving: boolean;
+  saved: boolean;
+  token: string;
+}) {
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [heroUploading, setHeroUploading] = useState(false);
+  const [textureUploading, setTextureUploading] = useState(false);
+
+  const lc = 'font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-500 block mb-1.5';
+  const ic = 'w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-500';
+  const tac = `${ic} resize-none`;
+
+  function set(path: string, value: any) {
+    const keys = path.split('.');
+    onChange(setNested(settings, keys, value));
+  }
+
+  function setNested(obj: any, keys: string[], value: any): any {
+    const [head, ...rest] = keys;
+    if (rest.length === 0) return { ...obj, [head]: value };
+    return { ...obj, [head]: setNested(obj[head] ?? {}, rest, value) };
+  }
+
+  async function uploadImage(field: string, file: File, setUploading: (v: boolean) => void) {
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await fetch('/api/upload', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd });
+      if (!res.ok) throw new Error();
+      const { url } = await res.json();
+      set(field, url);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function SectionTitle({ title }: { title: string }) {
+    return (
+      <div className="flex items-center gap-4 mb-6 mt-10 first:mt-0">
+        <span className="font-sans text-[9px] font-bold uppercase tracking-[0.4em] text-stone-900">{title}</span>
+        <div className="flex-1 h-px bg-stone-200" />
+      </div>
+    );
+  }
+
+  function updateStat(i: number, key: 'label' | 'value', val: string) {
+    const stats = [...settings.texture.stats];
+    stats[i] = { ...stats[i], [key]: val };
+    set('texture.stats', stats);
+  }
+
+  function updateSocial(i: number, key: string, val: string) {
+    const socials = [...settings.footer.socials];
+    socials[i] = { ...socials[i], [key]: val };
+    set('footer.socials', socials);
+  }
+
+  function addSocial() {
+    set('footer.socials', [...settings.footer.socials, { icon: 'globe', href: '', label: 'New Link' }]);
+  }
+
+  function removeSocial(i: number) {
+    set('footer.socials', settings.footer.socials.filter((_, idx) => idx !== i));
+  }
+
+  function addCategory() {
+    set('categories', [...settings.categories, 'New Category']);
+  }
+
+  function updateCategory(i: number, val: string) {
+    const cats = [...settings.categories];
+    cats[i] = val;
+    set('categories', cats);
+  }
+
+  function removeCategory(i: number) {
+    set('categories', settings.categories.filter((_, idx) => idx !== i));
+  }
+
+  function updateColumnLink(colIdx: number, linkIdx: number, key: 'label' | 'href', val: string) {
+    const cols = settings.footer.columns.map((col, ci) => {
+      if (ci !== colIdx) return col;
+      const links = col.links.map((lnk, li) => li === linkIdx ? { ...lnk, [key]: val } : lnk);
+      return { ...col, links };
+    });
+    set('footer.columns', cols);
+  }
+
+  function addColumnLink(colIdx: number) {
+    const cols = settings.footer.columns.map((col, ci) =>
+      ci === colIdx ? { ...col, links: [...col.links, { label: 'New Link', href: '#' }] } : col
+    );
+    set('footer.columns', cols);
+  }
+
+  function removeColumnLink(colIdx: number, linkIdx: number) {
+    const cols = settings.footer.columns.map((col, ci) =>
+      ci === colIdx ? { ...col, links: col.links.filter((_, li) => li !== linkIdx) } : col
+    );
+    set('footer.columns', cols);
+  }
+
+  return (
+    <div className="max-w-3xl">
+      {/* Save bar */}
+      <div className="flex items-center justify-between mb-8">
+        <h2 className="font-serif text-2xl italic text-stone-900">Site Settings</h2>
+        <button
+          onClick={onSave}
+          disabled={saving}
+          className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40"
+        >
+          {saved ? <><Check size={13} /> Saved</> : saving ? 'Saving…' : 'Save All Changes'}
+        </button>
+      </div>
+
+      {/* Brand */}
+      <SectionTitle title="Brand & Logo" />
+      <div className="grid grid-cols-2 gap-4 mb-4">
+        <div>
+          <label className={lc}>Brand Name</label>
+          <input className={ic} value={settings.brand.name} onChange={e => set('brand.name', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Tagline (under logo)</label>
+          <input className={ic} value={settings.brand.tagline} onChange={e => set('brand.tagline', e.target.value)} />
+        </div>
+      </div>
+      {/* Logo upload */}
+      <div className="mb-4">
+        <label className={lc}>Logo Image (optional — replaces brand name text in navbar)</label>
+        <div className="flex items-start gap-4">
+          <div className="flex-1 space-y-2">
+            <input
+              className={ic}
+              placeholder="Paste image URL or upload below…"
+              value={settings.brand.logoUrl ?? ''}
+              onChange={e => set('brand.logoUrl', e.target.value)}
+            />
+            <label className="flex items-center gap-2 cursor-pointer border border-dashed border-stone-300 hover:border-stone-500 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 hover:text-stone-700 transition-colors">
+              {logoUploading ? 'Uploading…' : 'Upload Logo File'}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={logoUploading}
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) uploadImage('brand.logoUrl', file, setLogoUploading);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+          {settings.brand.logoUrl ? (
+            <div className="relative flex-shrink-0">
+              <img src={settings.brand.logoUrl} alt="Logo preview" className="h-16 w-auto object-contain border border-stone-200 bg-white p-2" />
+              <button
+                onClick={() => set('brand.logoUrl', '')}
+                className="absolute -top-2 -right-2 w-5 h-5 bg-black text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+                title="Remove logo"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ) : (
+            <div className="flex-shrink-0 h-16 w-24 border border-dashed border-stone-200 flex items-center justify-center">
+              <span className="font-sans text-[9px] text-stone-300 uppercase tracking-widest">No logo</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Navbar */}
+      <SectionTitle title="Navbar" />
+      <div>
+        <label className={lc}>CTA Button Label</label>
+        <input className={ic} value={settings.navbar.ctaLabel} onChange={e => set('navbar.ctaLabel', e.target.value)} />
+      </div>
+
+      {/* Product Categories */}
+      <SectionTitle title="Product Categories" />
+      <p className="font-sans text-xs text-stone-400 mb-4">These are the available categories when adding/editing products, and the filter tabs shown in the Collection.</p>
+      <div className="space-y-2 mb-3">
+        {settings.categories.map((cat, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <input
+              className={`${ic} flex-1`}
+              value={cat}
+              onChange={e => updateCategory(i, e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => removeCategory(i)}
+              className="w-8 h-8 flex items-center justify-center text-stone-300 hover:text-red-500 border border-stone-200 hover:border-red-300 transition-colors shrink-0"
+              title="Remove category"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={addCategory}
+        className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-500 hover:text-stone-900 border border-dashed border-stone-300 hover:border-stone-500 px-4 py-2 transition-colors"
+      >
+        <Plus size={12} /> Add Category
+      </button>
+
+      {/* Hero */}
+      <SectionTitle title="Hero Section" />
+      <div className="space-y-4">
+        <div>
+          <label className={lc}>Headline (use new line for line break)</label>
+          <textarea rows={2} className={tac} value={settings.hero.headline} onChange={e => set('hero.headline', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Subtext (use new line for line break)</label>
+          <textarea rows={3} className={tac} value={settings.hero.subtext} onChange={e => set('hero.subtext', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>CTA Button Label</label>
+          <input className={ic} value={settings.hero.ctaLabel} onChange={e => set('hero.ctaLabel', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Hero Image</label>
+          <div className="flex gap-2 mb-2">
+            <input className={ic + ' flex-1'} value={settings.hero.imageUrl} onChange={e => set('hero.imageUrl', e.target.value)} placeholder="Image URL" />
+          </div>
+          <label className={`flex items-center justify-center border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-3 cursor-pointer hover:border-stone-400 transition-colors ${heroUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <input type="file" accept="image/*" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) uploadImage('hero.imageUrl', f, setHeroUploading); e.target.value = ''; }} />
+            <span className="font-sans text-xs text-stone-400">{heroUploading ? 'Uploading…' : 'Or upload an image'}</span>
+          </label>
+          {settings.hero.imageUrl && <img src={settings.hero.imageUrl} alt="" className="mt-2 h-24 w-full object-cover border border-stone-200" />}
+        </div>
+        <div className="grid grid-cols-3 gap-4">
+          <div>
+            <label className={lc}>Origin Label</label>
+            <input className={ic} value={settings.hero.originLabel} onChange={e => set('hero.originLabel', e.target.value)} />
+          </div>
+          <div>
+            <label className={lc}>Origin Name</label>
+            <input className={ic} value={settings.hero.originName} onChange={e => set('hero.originName', e.target.value)} />
+          </div>
+          <div>
+            <label className={lc}>Coordinates</label>
+            <input className={ic} value={settings.hero.originCoords} onChange={e => set('hero.originCoords', e.target.value)} />
+          </div>
+        </div>
+      </div>
+
+      {/* Texture / Mid Section */}
+      <SectionTitle title="Mid-Page Section (Dark)" />
+      <div className="space-y-4">
+        <div>
+          <label className={lc}>Badge Text</label>
+          <input className={ic} value={settings.texture.badge} onChange={e => set('texture.badge', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Headline</label>
+          <textarea rows={2} className={tac} value={settings.texture.headline} onChange={e => set('texture.headline', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Body Text</label>
+          <textarea rows={3} className={tac} value={settings.texture.body} onChange={e => set('texture.body', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Background Image</label>
+          <div className="flex gap-2 mb-2">
+            <input className={ic + ' flex-1'} value={settings.texture.imageUrl} onChange={e => set('texture.imageUrl', e.target.value)} placeholder="Image URL" />
+          </div>
+          <label className={`flex items-center justify-center border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-3 cursor-pointer hover:border-stone-400 transition-colors ${textureUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <input type="file" accept="image/*" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) uploadImage('texture.imageUrl', f, setTextureUploading); e.target.value = ''; }} />
+            <span className="font-sans text-xs text-stone-400">{textureUploading ? 'Uploading…' : 'Or upload an image'}</span>
+          </label>
+        </div>
+        <div>
+          <label className={lc}>Stats (3 items)</label>
+          <div className="space-y-2">
+            {settings.texture.stats.map((stat, i) => (
+              <div key={i} className="flex gap-2">
+                <input className={ic + ' w-24'} value={stat.value} onChange={e => updateStat(i, 'value', e.target.value)} placeholder="40+" />
+                <input className={ic + ' flex-1'} value={stat.label} onChange={e => updateStat(i, 'label', e.target.value)} placeholder="Label" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Contact */}
+      <SectionTitle title="Contact Section" />
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={lc}>Badge</label>
+            <input className={ic} value={settings.contact.badge} onChange={e => set('contact.badge', e.target.value)} />
+          </div>
+          <div>
+            <label className={lc}>Address</label>
+            <input className={ic} value={settings.contact.address} onChange={e => set('contact.address', e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className={lc}>Headline</label>
+          <textarea rows={2} className={tac} value={settings.contact.headline} onChange={e => set('contact.headline', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Body Text</label>
+          <textarea rows={3} className={tac} value={settings.contact.body} onChange={e => set('contact.body', e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={lc}>Phone</label>
+            <input className={ic} value={settings.contact.phone} onChange={e => set('contact.phone', e.target.value)} />
+          </div>
+          <div>
+            <label className={lc}>Email</label>
+            <input className={ic} type="email" value={settings.contact.email} onChange={e => set('contact.email', e.target.value)} />
+          </div>
+        </div>
+      </div>
+
+      {/* Newsletter */}
+      <SectionTitle title="Newsletter Section" />
+      <div className="space-y-4">
+        <div>
+          <label className={lc}>Headline</label>
+          <input className={ic} value={settings.newsletter.headline} onChange={e => set('newsletter.headline', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Subtext</label>
+          <textarea rows={2} className={tac} value={settings.newsletter.body} onChange={e => set('newsletter.body', e.target.value)} />
+        </div>
+      </div>
+
+      {/* Footer */}
+      <SectionTitle title="Footer" />
+      <div className="space-y-4">
+        <div>
+          <label className={lc}>Tagline</label>
+          <textarea rows={2} className={tac} value={settings.footer.tagline} onChange={e => set('footer.tagline', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Copyright Line</label>
+          <input className={ic} value={settings.footer.copyright} onChange={e => set('footer.copyright', e.target.value)} />
+        </div>
+        <div>
+          <label className={lc}>Office Locations (comma-separated)</label>
+          <input
+            className={ic}
+            value={settings.footer.offices.join(', ')}
+            onChange={e => set('footer.offices', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+          />
+        </div>
+      </div>
+
+      {/* Social Links */}
+      <SectionTitle title="Social Links" />
+      <div className="space-y-3">
+        {settings.footer.socials.map((social, i) => (
+          <div key={i} className="flex gap-2 items-center">
+            <select
+              className="border border-stone-200 bg-white px-2 py-2 font-sans text-xs text-stone-700 focus:outline-none focus:border-stone-500 w-28"
+              value={social.icon}
+              onChange={e => updateSocial(i, 'icon', e.target.value)}
+            >
+              {['globe', 'instagram', 'mail', 'linkedin', 'share', 'message'].map(ic => (
+                <option key={ic} value={ic}>{ic}</option>
+              ))}
+            </select>
+            <input className={ic + ' w-32'} placeholder="Label" value={social.label} onChange={e => updateSocial(i, 'label', e.target.value)} />
+            <input className={ic + ' flex-1'} placeholder="URL" value={social.href} onChange={e => updateSocial(i, 'href', e.target.value)} />
+            <button type="button" onClick={() => removeSocial(i)} className="text-stone-300 hover:text-red-500 transition-colors text-lg leading-none px-1">×</button>
+          </div>
+        ))}
+        <button type="button" onClick={addSocial} className="flex items-center gap-1 font-sans text-[10px] font-bold uppercase tracking-widest text-stone-400 hover:text-black transition-colors">
+          <Plus size={12} /> Add Social Link
+        </button>
+      </div>
+
+      {/* Footer Columns */}
+      <SectionTitle title="Footer Navigation Columns" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {settings.footer.columns.map((col, ci) => (
+          <div key={ci} className="border border-stone-200 bg-white p-4">
+            <input
+              className="w-full border-b border-stone-200 pb-1 mb-3 font-sans text-[10px] font-bold uppercase tracking-widest text-stone-700 focus:outline-none bg-transparent"
+              value={col.title}
+              onChange={e => {
+                const cols = settings.footer.columns.map((c, i) => i === ci ? { ...c, title: e.target.value } : c);
+                set('footer.columns', cols);
+              }}
+            />
+            <div className="space-y-2">
+              {col.links.map((lnk, li) => (
+                <div key={li} className="flex gap-1 items-center">
+                  <div className="flex-1 space-y-1">
+                    <input className="w-full border border-stone-100 px-2 py-1 font-sans text-xs text-stone-700 focus:outline-none focus:border-stone-400" placeholder="Label" value={lnk.label} onChange={e => updateColumnLink(ci, li, 'label', e.target.value)} />
+                    <input className="w-full border border-stone-100 px-2 py-1 font-sans text-[10px] text-stone-400 focus:outline-none focus:border-stone-400" placeholder="href" value={lnk.href} onChange={e => updateColumnLink(ci, li, 'href', e.target.value)} />
+                  </div>
+                  <button type="button" onClick={() => removeColumnLink(ci, li)} className="text-stone-200 hover:text-red-400 transition-colors leading-none px-1">×</button>
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={() => addColumnLink(ci)} className="mt-2 font-sans text-[9px] uppercase tracking-widest text-stone-400 hover:text-black transition-colors flex items-center gap-1">
+              <Plus size={10} /> Add
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* WhatsApp */}
+      <SectionTitle title="WhatsApp Floater" />
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className={lc}>WhatsApp Number (digits only)</label>
+          <input className={ic} value={settings.whatsapp.number} onChange={e => set('whatsapp.number', e.target.value)} placeholder="919876543210" />
+        </div>
+        <div>
+          <label className={lc}>Pre-filled Message</label>
+          <textarea rows={2} className={tac} value={settings.whatsapp.message} onChange={e => set('whatsapp.message', e.target.value)} />
+        </div>
+      </div>
+
+      {/* Bottom save */}
+      <div className="mt-10 pt-6 border-t border-stone-200 flex justify-end">
+        <button
+          onClick={onSave}
+          disabled={saving}
+          className="flex items-center gap-2 border border-stone-900 text-stone-900 px-8 py-3 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40"
+        >
+          {saved ? <><Check size={13} /> Saved</> : saving ? 'Saving…' : 'Save All Changes'}
+        </button>
+      </div>
     </div>
   );
 }

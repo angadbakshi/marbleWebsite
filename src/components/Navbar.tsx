@@ -2,11 +2,13 @@ import { Search, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useSiteSettings } from '../context/SiteSettings';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const s = useSiteSettings();
 
   function goToCollection() {
     if (location.pathname === '/') {
@@ -28,10 +30,14 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full bg-[#FAF9F6] border-b border-editorial-border py-6 lg:py-8 h-auto flex items-center">
       <nav className="max-w-7xl mx-auto w-full px-6 md:px-12 flex justify-between items-baseline">
         <div className="flex flex-col cursor-pointer" onClick={() => navigate('/')}>
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] mb-1 opacity-40">Archival Quality</span>
-          <div className="text-2xl md:text-3xl font-serif italic tracking-tighter text-editorial-text lowercase">
-            stone.
-          </div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] mb-1 opacity-40">{s.brand.tagline}</span>
+          {s.brand.logoUrl ? (
+            <img src={s.brand.logoUrl} alt={s.brand.name} className="h-8 w-auto object-contain" />
+          ) : (
+            <div className="text-2xl md:text-3xl font-serif italic tracking-tighter text-editorial-text lowercase">
+              {s.brand.name}
+            </div>
+          )}
         </div>
 
         <div className="hidden md:flex gap-x-10 items-center font-bold text-[11px] uppercase tracking-[0.2em]">
@@ -45,7 +51,7 @@ export default function Navbar() {
             className="hidden sm:block border border-editorial-text text-editorial-text px-8 py-3 text-[10px] font-bold tracking-[0.2em] hover:bg-black hover:text-white transition-all uppercase whitespace-nowrap"
             onClick={goToContact}
           >
-            Get a Quote
+            {s.navbar.ctaLabel}
           </button>
           <button 
             className="md:hidden flex items-center text-black"
@@ -75,7 +81,7 @@ export default function Navbar() {
                 goToContact();
               }}
             >
-              Get a Quote
+              {s.navbar.ctaLabel}
             </button>
           </motion.div>
         )}

@@ -1,12 +1,12 @@
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
+import { useSiteSettings } from '../context/SiteSettings';
 
 export default function WhatsAppFloater() {
   const [isHovered, setIsHovered] = useState(false);
+  const s = useSiteSettings();
 
-  const whatsappNumber = "1234567890"; // Replace with your WhatsApp number
-  const message = encodeURIComponent("Hi, I'm interested in your archival stone collections. Could you provide more information?");
-  const whatsappLink = `https://wa.me/${whatsappNumber}?text=${message}`;
+  const whatsappLink = `https://wa.me/${s.whatsapp.number}?text=${encodeURIComponent(s.whatsapp.message)}`;
 
   return (
     <div className="fixed bottom-8 right-8 z-40">

@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSiteSettings } from '../context/SiteSettings';
 
 interface Stone {
   id: string;
@@ -12,12 +13,11 @@ interface Stone {
   images: string[];
 }
 
-const CATEGORIES = ["All Stones", "Marble", "Granite", "Quartzite"];
-
 export default function Collection() {
   const [activeCategory, setActiveCategory] = useState("All Stones");
   const [stones, setStones] = useState<Stone[]>([]);
   const navigate = useNavigate();
+  const s = useSiteSettings();
 
   useEffect(() => {
     fetch('/api/products')
@@ -26,8 +26,9 @@ export default function Collection() {
       .catch(() => {});
   }, []);
 
-  // Derive categories dynamically but keep fixed order
-  const categories = ["All Stones", ...Array.from(new Set(stones.map(s => s.category))).filter(c => CATEGORIES.includes(c)), ...Array.from(new Set(stones.map(s => s.category))).filter(c => !CATEGORIES.includes(c))];
+  // Ordered by admin-defined categories; unknown categories appended at end
+  const usedCats = new Set(stones.map(st => st.category));
+  const categories = ["All Stones", ...s.categories.filter(c => usedCats.has(c)), ...Array.from(usedCats).filter(c => !s.categories.includes(c))];
 
   return (
     <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto border-t border-editorial-border" id="collection">

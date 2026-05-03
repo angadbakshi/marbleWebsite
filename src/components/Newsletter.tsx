@@ -1,7 +1,9 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import { useSiteSettings } from '../context/SiteSettings';
 
 export default function Newsletter() {
+  const s = useSiteSettings();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'duplicate' | 'error'>('idle');
 
@@ -33,7 +35,7 @@ export default function Newsletter() {
           viewport={{ once: true }}
           className="font-serif text-[42px] text-editorial-text mb-6 italic tracking-tighter"
         >
-          Subscribe to our Slab Archive
+          {s.newsletter.headline}
         </motion.h2>
         
         <motion.p 
@@ -43,7 +45,7 @@ export default function Newsletter() {
           viewport={{ once: true }}
           className="font-sans text-stone-400 mb-12 max-w-lg mx-auto text-lg font-light"
         >
-          Monthly updates on material arrivals and architectural project features.
+          {s.newsletter.body}
         </motion.p>
         
         {status === 'sent' ? (

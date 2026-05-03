@@ -1,8 +1,13 @@
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { motion } from 'motion/react';
 import React, { useState } from 'react';
+import { useSiteSettings } from '../context/SiteSettings';
 
 export default function ContactSection() {
+  const s = useSiteSettings();
+  const headlineLines = s.contact.headline.split('\n');
+  const bodyLines = s.contact.body.split('\n');
+
   const [formData, setFormData] = React.useState({
     firstName: '',
     lastName: '',
@@ -36,22 +41,27 @@ export default function ContactSection() {
         <div>
           <div className="flex items-center gap-4 mb-8">
             <div className="w-8 h-[1px] bg-black opacity-30"></div>
-            <span className="font-sans text-stone-400 font-bold uppercase text-[9px] tracking-[0.4em]">Get In Touch</span>
+            <span className="font-sans text-stone-400 font-bold uppercase text-[9px] tracking-[0.4em]">{s.contact.badge}</span>
           </div>
-          <h2 className="font-serif text-[42px] text-editorial-text mb-8 italic tracking-tighter leading-tight">Request a Private <br/> Consultation</h2>
+          <h2 className="font-serif text-[42px] text-editorial-text mb-8 italic tracking-tighter leading-tight">
+            {headlineLines.map((line, i) => (
+              <span key={i}>{line}{i < headlineLines.length - 1 && <br />}</span>
+            ))}
+          </h2>
           <p className="font-sans text-editorial-text/60 leading-relaxed text-lg font-light mb-12 max-w-md">
-            Visit our showrooms or request a specialized technical quote for your upcoming project. 
-            Our consultants are available globally.
+            {bodyLines.map((line, i) => (
+              <span key={i}>{line}{i < bodyLines.length - 1 && <br />}</span>
+            ))}
           </p>
           
           <div className="space-y-8">
-            <ContactInfo icon={<MapPin size={16} strokeWidth={1.5} />} text="124 Archival Way, London EC1V" />
-            <ContactInfo icon={<Phone size={16} strokeWidth={1.5} />} text="+44 (0) 20 7946 0123" />
+            <ContactInfo icon={<MapPin size={16} strokeWidth={1.5} />} text={s.contact.address} />
+            <ContactInfo icon={<Phone size={16} strokeWidth={1.5} />} text={s.contact.phone} />
             <ContactInfo 
               icon={<Mail size={16} strokeWidth={1.5} />} 
-              text="concierge@archivalstone.com" 
+              text={s.contact.email}
               isLink 
-              href="mailto:concierge@archivalstone.com" 
+              href={`mailto:${s.contact.email}`}
             />
           </div>
         </div>
