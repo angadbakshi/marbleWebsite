@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
+import multer from 'multer';
 
 dotenv.config();
 
@@ -18,6 +19,29 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'marble@admin2024';
 
 app.use(cors());
 app.use(express.json());
+
+// --- Static uploads ---
+const uploadsDir = path.join(__dirname, '..', 'public', 'uploads');
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/uploads', express.static(uploadsDir));
+
+// --- Multer setup ---
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadsDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const safe = path.basename(file.originalname, ext).replace(/[^a-z0-9]/gi, '-').toLowerCase();
+    cb(null, `${safe}-${Date.now()}${ext}`);
+  },
+});
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+  fileFilter: (_req, file, cb) => {
+    if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) cb(null, true);
+    else cb(new Error('Only JPEG, PNG, WebP or GIF images are allowed'));
+  },
+});
 
 // --- Data helpers ---
 const dataDir = path.join(__dirname, 'data');
@@ -57,6 +81,12 @@ app.post('/api/auth/login', (req, res) => {
   }
   const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '7d' });
   res.json({ token });
+});
+
+// --- Upload route ---
+app.post('/api/upload', requireAuth, upload.single('image'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  res.json({ url: `/uploads/${req.file.filename}` });
 });
 
 // --- Products routes ---

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import WhatsAppFloater from '../components/WhatsAppFloater';
+import ContactSection from '../components/ContactSection';
 
 interface Product {
   id: string;
@@ -121,15 +122,16 @@ export default function ProductPage() {
               )}
             </div>
 
-            <button
-              onClick={() => navigate('/#contact')}
+            <a
+              href="#contact"
               className="self-start border border-stone-900 text-stone-900 px-10 py-4 text-[10px] font-bold tracking-[0.2em] hover:bg-black hover:text-white transition-all uppercase"
             >
               Request a Quote
-            </button>
+            </a>
           </div>
         </div>
       </main>
+      <ContactSection />
       <Footer />
       <WhatsAppFloater />
     </div>

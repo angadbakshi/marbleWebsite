@@ -136,9 +136,38 @@ function ProductForm({
   const [form, setForm] = useState<Omit<Product, 'id'>>(initial ? { ...initial } : { ...BLANK_PRODUCT });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [imageMode, setImageMode] = useState<'url' | 'file'>('url');
 
   function set(field: string, value: any) {
     setForm(f => ({ ...f, [field]: value }));
+  }
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
+        throw new Error(err.error || 'Upload failed');
+      }
+      const { url } = await res.json();
+      set('image', url);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -167,32 +196,20 @@ function ProductForm({
     }
   }
 
-  const Field = ({ label, field, type = 'text', textarea = false }: { label: string; field: keyof typeof form; type?: string; textarea?: boolean }) => (
-    <div>
-      <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">{label}</label>
-      {textarea ? (
-        <textarea
-          rows={4}
-          value={form[field] as string}
-          onChange={e => set(field, e.target.value)}
-          className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400 resize-y"
-        />
-      ) : (
-        <input
-          type={type}
-          value={form[field] as string}
-          onChange={e => set(field, e.target.value)}
-          className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
-        />
-      )}
-    </div>
-  );
+  const fieldClass = "w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400";
+  const labelClass = "block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Name *" field="name" />
-        <Field label="Origin (e.g. Marble / Italy)" field="origin" />
+        <div>
+          <label className={labelClass}>Name *</label>
+          <input type="text" value={form.name} onChange={e => set('name', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Origin (e.g. Marble / Italy)</label>
+          <input type="text" value={form.origin} onChange={e => set('origin', e.target.value)} className={fieldClass} />
+        </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -212,17 +229,76 @@ function ProductForm({
           </label>
         </div>
       </div>
-      <Field label="Image URL" field="image" />
-      <Field label="Description" field="description" textarea />
+
+      {/* Image field */}
+      <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400">Image</label>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => setImageMode('url')}
+              className={`font-sans text-[9px] font-bold uppercase tracking-[0.2em] pb-0.5 transition-all ${imageMode === 'url' ? 'text-stone-900 border-b border-stone-900' : 'text-stone-400 hover:text-stone-600'}`}>
+              URL
+            </button>
+            <button type="button" onClick={() => setImageMode('file')}
+              className={`font-sans text-[9px] font-bold uppercase tracking-[0.2em] pb-0.5 transition-all ${imageMode === 'file' ? 'text-stone-900 border-b border-stone-900' : 'text-stone-400 hover:text-stone-600'}`}>
+              Upload File
+            </button>
+          </div>
+        </div>
+
+        {imageMode === 'url' ? (
+          <input
+            type="url"
+            value={form.image}
+            onChange={e => set('image', e.target.value)}
+            placeholder="https://..."
+            className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400"
+          />
+        ) : (
+          <label className={`flex items-center justify-center w-full border-2 border-dashed border-stone-200 bg-stone-50 px-4 py-5 cursor-pointer hover:border-stone-400 transition-colors ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={handleFileChange} />
+            <span className="font-sans text-xs text-stone-400 text-center">
+              {uploading ? 'Uploading…' : 'Click to choose an image (JPEG, PNG, WebP — max 10 MB)'}
+            </span>
+          </label>
+        )}
+
+        {form.image && (
+          <div className="mt-2 flex items-center gap-3">
+            <img src={form.image} alt="preview" className="w-16 h-16 object-cover border border-stone-200" onError={e => (e.currentTarget.style.display = 'none')} />
+            <div className="flex-1 min-w-0">
+              <p className="font-sans text-[10px] text-stone-400 truncate">{form.image}</p>
+              <button type="button" onClick={() => set('image', '')} className="font-sans text-[9px] text-red-400 hover:text-red-600 mt-0.5">Remove</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <label className={labelClass}>Description</label>
+        <textarea rows={4} value={form.description} onChange={e => set('description', e.target.value)} className={`${fieldClass} resize-y`} />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Finish (e.g. Polished, Honed)" field="finish" />
-        <Field label="Thickness (e.g. 20mm, 30mm)" field="thickness" />
-        <Field label="Slab Size (e.g. 280 x 160 cm)" field="slabSize" />
-        <Field label="Applications" field="applications" />
+        <div>
+          <label className={labelClass}>Finish (e.g. Polished, Honed)</label>
+          <input type="text" value={form.finish} onChange={e => set('finish', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Thickness (e.g. 20mm, 30mm)</label>
+          <input type="text" value={form.thickness} onChange={e => set('thickness', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Slab Size (e.g. 280 x 160 cm)</label>
+          <input type="text" value={form.slabSize} onChange={e => set('slabSize', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className={labelClass}>Applications</label>
+          <input type="text" value={form.applications} onChange={e => set('applications', e.target.value)} className={fieldClass} />
+        </div>
       </div>
       {error && <p className="font-sans text-xs text-red-500">{error}</p>}
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={saving} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
+        <button type="submit" disabled={saving || uploading} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
           <Check size={14} />{saving ? 'Saving…' : 'Save'}
         </button>
         <button type="button" onClick={onCancel} className="flex items-center gap-2 border border-stone-200 text-stone-500 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:border-stone-400 transition-all">

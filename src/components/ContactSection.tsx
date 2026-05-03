@@ -63,6 +63,30 @@ export default function ContactSection() {
           viewport={{ once: true }}
           className="bg-white p-10 md:p-16 border border-editorial-border shadow-2xl"
         >
+          {status === 'sent' ? (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="flex flex-col items-center justify-center text-center py-12 gap-6"
+            >
+              <div className="w-12 h-12 rounded-full border border-stone-200 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10l5 5 7-8" stroke="#1c1917" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+              <div>
+                <h3 className="font-serif text-2xl italic text-stone-900 mb-2">Thank you for reaching out.</h3>
+                <p className="font-sans text-stone-400 text-sm font-light leading-relaxed max-w-xs mx-auto">
+                  We've received your request and will be in touch shortly.
+                </p>
+              </div>
+              <button
+                onClick={() => setStatus('idle')}
+                className="mt-4 font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 border-b border-transparent hover:border-stone-400 hover:text-black transition-all"
+              >
+                Send another request
+              </button>
+            </motion.div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-12">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
               <div className="space-y-3">
@@ -156,6 +180,7 @@ export default function ContactSection() {
               <p className="font-sans text-xs text-red-500 text-center pt-2">Something went wrong. Please try again.</p>
             )}
           </form>
+          )}
         </motion.div>
       </div>
     </section>
