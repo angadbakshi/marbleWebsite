@@ -77,6 +77,19 @@
     ]
   },
   "categories": ["Marble", "Granite", "Quartzite", "Limestone", "Other"],
+  "analytics": {
+    "googleAnalyticsId": ""
+  },
+  "seo": {
+    "siteName": "stone.",
+    "defaultTitle": "stone. | Archival Quality Natural Stone",
+    "defaultDescription": "An archival exploration into the rarest natural stone formations. Curated marble, granite, and quartzite for architectural masterpieces.",
+    "defaultOgImage": "",
+    "pages": {
+      "home": { "title": "", "description": "" },
+      "blog": { "title": "", "description": "" }
+    }
+  },
   "whatsapp": {
     "number": "1234567890",
     "message": "Hi, I'm interested in your archival stone collections. Could you provide more information?"

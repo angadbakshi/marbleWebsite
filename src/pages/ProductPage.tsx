@@ -5,6 +5,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import WhatsAppFloater from '../components/WhatsAppFloater';
 import ContactSection from '../components/ContactSection';
+import SEOHead from '../components/SEOHead';
+import { useSiteSettings } from '../context/SiteSettings';
 
 interface Product {
   id: string;
@@ -19,6 +21,10 @@ interface Product {
   thickness: string;
   slabSize: string;
   applications: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
+  seoImage?: string;
 }
 
 export default function ProductPage() {
@@ -27,6 +33,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
+  const s = useSiteSettings();
 
   function getYouTubeEmbedUrl(url: string): string | null {
     try {
@@ -83,6 +90,14 @@ export default function ProductPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] border-[16px] border-white flex flex-col relative">
+      <SEOHead
+        title={product.seoTitle || `${product.name} | ${s.seo?.siteName || s.brand.name}`}
+        description={product.seoDescription || product.description || s.seo?.defaultDescription}
+        keywords={product.seoKeywords}
+        ogImage={product.seoImage || product.images?.[0] || s.seo?.defaultOgImage}
+        ogType="website"
+        canonicalPath={`/products/${product.id}`}
+      />
       <Navbar />
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 md:px-12 py-16">
 

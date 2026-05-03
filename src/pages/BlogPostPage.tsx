@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import SEOHead from '../components/SEOHead';
+import { useSiteSettings } from '../context/SiteSettings';
 
 interface Blog {
   id: string;
@@ -18,6 +20,7 @@ export default function BlogPostPage() {
   const navigate = useNavigate();
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
+  const s = useSiteSettings();
 
   useEffect(() => {
     fetch(`/api/blogs/${id}`)
@@ -53,6 +56,13 @@ export default function BlogPostPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] border-[16px] border-white flex flex-col">
+      <SEOHead
+        title={`${blog.title} | ${s.seo?.siteName || s.brand.name}`}
+        description={blog.excerpt || s.seo?.defaultDescription}
+        ogImage={s.seo?.defaultOgImage}
+        ogType="article"
+        canonicalPath={`/blog/${blog.id}`}
+      />
       <Navbar />
       <main className="flex-1 max-w-3xl mx-auto w-full px-6 md:px-12 py-16">
 

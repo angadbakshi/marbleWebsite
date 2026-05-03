@@ -17,6 +17,10 @@ interface Product {
   thickness: string;
   slabSize: string;
   applications: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
+  seoImage: string;
 }
 
 interface Blog {
@@ -47,6 +51,7 @@ interface Subscriber {
 const BLANK_PRODUCT: Omit<Product, 'id'> = {
   name: '', origin: '', category: 'Marble', featured: false,
   images: [], videos: [], description: '', finish: '', thickness: '', slabSize: '', applications: '',
+  seoTitle: '', seoDescription: '', seoKeywords: '', seoImage: '',
 };
 
 const BLANK_BLOG: Omit<Blog, 'id'> = {
@@ -439,6 +444,31 @@ function ProductForm({
         <div>
           <label className={labelClass}>Applications</label>
           <input type="text" value={form.applications} onChange={e => set('applications', e.target.value)} className={fieldClass} />
+        </div>
+      </div>
+
+      {/* SEO */}
+      <div className="mt-6 pt-5 border-t border-stone-100">
+        <p className="font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-4">SEO (optional — overrides defaults)</p>
+        <div className="space-y-3">
+          <div>
+            <label className={labelClass}>SEO Title <span className="normal-case tracking-normal font-normal opacity-60">(leave blank to use product name)</span></label>
+            <input type="text" value={form.seoTitle} onChange={e => set('seoTitle', e.target.value)} className={fieldClass} placeholder={`${form.name || 'Product name'} | ${''}`} />
+          </div>
+          <div>
+            <label className={labelClass}>Meta Description <span className="normal-case tracking-normal font-normal opacity-60">(leave blank to use product description)</span></label>
+            <textarea rows={2} value={form.seoDescription} onChange={e => set('seoDescription', e.target.value)} className={`${fieldClass} resize-none`} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass}>Keywords <span className="normal-case tracking-normal font-normal opacity-60">(comma-separated)</span></label>
+              <input type="text" value={form.seoKeywords} onChange={e => set('seoKeywords', e.target.value)} className={fieldClass} placeholder="marble, italian stone, slab" />
+            </div>
+            <div>
+              <label className={labelClass}>OG / Share Image URL <span className="normal-case tracking-normal font-normal opacity-60">(leave blank to use first product image)</span></label>
+              <input type="text" value={form.seoImage} onChange={e => set('seoImage', e.target.value)} className={fieldClass} placeholder="https://…" />
+            </div>
+          </div>
         </div>
       </div>
       {error && <p className="font-sans text-xs text-red-500">{error}</p>}
@@ -1135,8 +1165,8 @@ function SiteSettingsTab({
           <div className="space-y-2">
             {settings.texture.stats.map((stat, i) => (
               <div key={i} className="flex gap-2">
-                <input className={ic + ' w-24'} value={stat.value} onChange={e => updateStat(i, 'value', e.target.value)} placeholder="40+" />
-                <input className={ic + ' flex-1'} value={stat.label} onChange={e => updateStat(i, 'label', e.target.value)} placeholder="Label" />
+                <input className="border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-500 w-24 shrink-0" value={stat.value} onChange={e => updateStat(i, 'value', e.target.value)} placeholder="40+" />
+                <input className="border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-500 flex-1 min-w-0" value={stat.label} onChange={e => updateStat(i, 'label', e.target.value)} placeholder="Label" />
               </div>
             ))}
           </div>
@@ -1224,8 +1254,8 @@ function SiteSettingsTab({
                 <option key={ic} value={ic}>{ic}</option>
               ))}
             </select>
-            <input className={ic + ' w-32'} placeholder="Label" value={social.label} onChange={e => updateSocial(i, 'label', e.target.value)} />
-            <input className={ic + ' flex-1'} placeholder="URL" value={social.href} onChange={e => updateSocial(i, 'href', e.target.value)} />
+            <input className="border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-500 w-32 shrink-0" placeholder="Label" value={social.label} onChange={e => updateSocial(i, 'label', e.target.value)} />
+            <input className="border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-500 flex-1 min-w-0" placeholder="https://…" value={social.href} onChange={e => updateSocial(i, 'href', e.target.value)} />
             <button type="button" onClick={() => removeSocial(i)} className="text-stone-300 hover:text-red-500 transition-colors text-lg leading-none px-1">×</button>
           </div>
         ))}
@@ -1275,6 +1305,109 @@ function SiteSettingsTab({
         <div>
           <label className={lc}>Pre-filled Message</label>
           <textarea rows={2} className={tac} value={settings.whatsapp.message} onChange={e => set('whatsapp.message', e.target.value)} />
+        </div>
+      </div>
+
+      {/* Google Analytics */}
+      <SectionTitle title="Google Analytics" />
+      <div>
+        <label className={lc}>GA4 Measurement ID</label>
+        <input
+          className={ic}
+          value={settings.analytics?.googleAnalyticsId ?? ''}
+          onChange={e => set('analytics.googleAnalyticsId', e.target.value)}
+          placeholder="G-XXXXXXXXXX"
+        />
+        <p className="font-sans text-[10px] text-stone-400 mt-2">
+          Enter your Google Analytics 4 Measurement ID (found in GA → Admin → Data Streams). Leave empty to disable tracking.
+        </p>
+      </div>
+
+      {/* SEO */}
+      <SectionTitle title="SEO & Meta Tags" />
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={lc}>Site Name</label>
+            <input
+              className={ic}
+              value={settings.seo?.siteName ?? ''}
+              onChange={e => set('seo.siteName', e.target.value)}
+              placeholder="stone."
+            />
+          </div>
+          <div>
+            <label className={lc}>Default OG / Share Image URL</label>
+            <input
+              className={ic}
+              value={settings.seo?.defaultOgImage ?? ''}
+              onChange={e => set('seo.defaultOgImage', e.target.value)}
+              placeholder="https://…"
+            />
+          </div>
+        </div>
+        <div>
+          <label className={lc}>Default Page Title (fallback for all pages)</label>
+          <input
+            className={ic}
+            value={settings.seo?.defaultTitle ?? ''}
+            onChange={e => set('seo.defaultTitle', e.target.value)}
+            placeholder="stone. | Archival Quality Natural Stone"
+          />
+        </div>
+        <div>
+          <label className={lc}>Default Meta Description (fallback for all pages)</label>
+          <textarea
+            rows={2}
+            className={tac}
+            value={settings.seo?.defaultDescription ?? ''}
+            onChange={e => set('seo.defaultDescription', e.target.value)}
+          />
+        </div>
+        <p className="font-sans text-[10px] text-stone-400 -mt-2">
+          Product pages use the product name + description automatically. Blog posts use the post title + excerpt. Use overrides below for static pages.
+        </p>
+
+        <div className="border border-stone-100 rounded p-4 space-y-4 bg-stone-50">
+          <span className="font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-500">Home Page Override</span>
+          <div>
+            <label className={lc}>Title (leave blank to use default)</label>
+            <input
+              className={ic}
+              value={settings.seo?.pages?.home?.title ?? ''}
+              onChange={e => set('seo.pages.home.title', e.target.value)}
+            />
+          </div>
+          <div>
+            <label className={lc}>Description (leave blank to use default)</label>
+            <textarea
+              rows={2}
+              className={tac}
+              value={settings.seo?.pages?.home?.description ?? ''}
+              onChange={e => set('seo.pages.home.description', e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="border border-stone-100 rounded p-4 space-y-4 bg-stone-50">
+          <span className="font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-500">Journal / Blog Page Override</span>
+          <div>
+            <label className={lc}>Title (leave blank to use default)</label>
+            <input
+              className={ic}
+              value={settings.seo?.pages?.blog?.title ?? ''}
+              onChange={e => set('seo.pages.blog.title', e.target.value)}
+            />
+          </div>
+          <div>
+            <label className={lc}>Description (leave blank to use default)</label>
+            <textarea
+              rows={2}
+              className={tac}
+              value={settings.seo?.pages?.blog?.description ?? ''}
+              onChange={e => set('seo.pages.blog.description', e.target.value)}
+            />
+          </div>
         </div>
       </div>
 

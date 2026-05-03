@@ -5,7 +5,8 @@
 
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { SiteSettingsProvider } from './context/SiteSettings';
+import { HelmetProvider } from 'react-helmet-async';
+import { SiteSettingsProvider, useSiteSettings } from './context/SiteSettings';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Collection from './components/Collection';
@@ -14,6 +15,8 @@ import ContactSection from './components/ContactSection';
 import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
 import WhatsAppFloater from './components/WhatsAppFloater';
+import SEOHead from './components/SEOHead';
+import GoogleAnalytics from './components/GoogleAnalytics';
 import ProductPage from './pages/ProductPage';
 import BlogsPage from './pages/BlogsPage';
 import BlogPostPage from './pages/BlogPostPage';
@@ -21,6 +24,10 @@ import AdminPage from './pages/AdminPage';
 
 function HomePage() {
   const { hash } = useLocation();
+  const s = useSiteSettings();
+  const seoTitle = s.seo?.pages?.home?.title || s.seo?.defaultTitle;
+  const seoDesc = s.seo?.pages?.home?.description || s.seo?.defaultDescription;
+  const seoImg = s.seo?.defaultOgImage || s.hero?.imageUrl;
 
   useEffect(() => {
     if (!hash) return;
@@ -40,6 +47,7 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] border-[16px] border-white flex flex-col relative">
+      <SEOHead title={seoTitle} description={seoDesc} ogImage={seoImg} canonicalPath="/" />
       <Navbar />
       <main className="flex-1">
         <Hero />
@@ -56,17 +64,20 @@ function HomePage() {
 
 export default function App() {
   return (
-    <SiteSettingsProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/products/:id" element={<ProductPage />} />
-          <Route path="/blog" element={<BlogsPage />} />
-          <Route path="/blog/:id" element={<BlogPostPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-        </Routes>
-      </BrowserRouter>
-    </SiteSettingsProvider>
+    <HelmetProvider>
+      <SiteSettingsProvider>
+        <BrowserRouter>
+          <GoogleAnalytics />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/products/:id" element={<ProductPage />} />
+            <Route path="/blog" element={<BlogsPage />} />
+            <Route path="/blog/:id" element={<BlogPostPage />} />
+            <Route path="/admin" element={<AdminPage />} />
+          </Routes>
+        </BrowserRouter>
+      </SiteSettingsProvider>
+    </HelmetProvider>
   );
 }
 

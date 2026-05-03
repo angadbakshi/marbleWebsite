@@ -58,6 +58,17 @@ export interface SiteSettings {
   };
   whatsapp: { number: string; message: string };
   categories: string[];
+  analytics: { googleAnalyticsId: string };
+  seo: {
+    siteName: string;
+    defaultTitle: string;
+    defaultDescription: string;
+    defaultOgImage: string;
+    pages: {
+      home: { title: string; description: string };
+      blog: { title: string; description: string };
+    };
+  };
 }
 
 export const SETTINGS_DEFAULTS: SiteSettings = {
@@ -140,6 +151,19 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
     number: '1234567890',
     message:
       "Hi, I'm interested in your archival stone collections. Could you provide more information?",
+  },
+  categories: ['Marble', 'Granite', 'Quartzite', 'Limestone', 'Other'],
+  analytics: { googleAnalyticsId: '' },
+  seo: {
+    siteName: 'stone.',
+    defaultTitle: 'stone. | Archival Quality Natural Stone',
+    defaultDescription:
+      'An archival exploration into the rarest natural stone formations. Curated marble, granite, and quartzite for architectural masterpieces.',
+    defaultOgImage: '',
+    pages: {
+      home: { title: '', description: '' },
+      blog: { title: '', description: '' },
+    },
   },
 };
 
