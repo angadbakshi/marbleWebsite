@@ -5,18 +5,7 @@ export default function Hero() {
     <section className="relative min-h-[90vh] flex items-center px-6 md:px-12 max-w-7xl mx-auto py-10 lg:py-20">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center w-full">
         <div className="md:col-span-7 flex flex-col">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="mb-8 flex items-center gap-4"
-          >
-            <div className="w-10 h-[1.5px] bg-black opacity-30"></div>
-            <span className="text-[10px] uppercase font-bold tracking-[0.4em] text-black/50">
-              Vol. IV — Iss. 24
-            </span>
-          </motion.div>
+
           
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}

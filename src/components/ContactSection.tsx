@@ -1,8 +1,32 @@
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { motion } from 'motion/react';
-import React from 'react';
+import React, { useState } from 'react';
 
 export default function ContactSection() {
+  const [formData, setFormData] = React.useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    projectInterest: 'Residential Countertops',
+    message: ''
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const subject = encodeURIComponent(`Archival Stone Inquiry - ${formData.projectInterest}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.firstName} ${formData.lastName}\n` +
+      `Email: ${formData.email}\n` +
+      `Phone: ${formData.phone}\n` +
+      `Project Interest: ${formData.projectInterest}\n\n` +
+      `Message:\n${formData.message}`
+    );
+    
+    window.location.href = `mailto:concierge@archivalstone.com?subject=${subject}&body=${body}`;
+  };
+
   return (
     <section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border" id="contact">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-start">
@@ -36,12 +60,15 @@ export default function ContactSection() {
           viewport={{ once: true }}
           className="bg-white p-10 md:p-16 border border-editorial-border shadow-2xl"
         >
-          <form onSubmit={(e) => { e.preventDefault(); alert('Request sent'); }} className="space-y-12">
+          <form onSubmit={handleSubmit} className="space-y-12">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
               <div className="space-y-3">
                 <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">First Name</label>
                 <input 
                   type="text" 
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                   placeholder="John" 
                   className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text placeholder:text-stone-300 transition-colors"
                   required 
@@ -51,6 +78,9 @@ export default function ContactSection() {
                 <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">Last Name</label>
                 <input 
                   type="text" 
+                  name="lastName"
+                  value={formData.lastName}
+                  onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                   placeholder="Doe" 
                   className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text placeholder:text-stone-300 transition-colors"
                   required 
@@ -62,6 +92,9 @@ export default function ContactSection() {
               <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">Email Address</label>
               <input 
                 type="email" 
+                name="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="john@example.com" 
                 className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text placeholder:text-stone-300 transition-colors"
                 required 
@@ -69,8 +102,26 @@ export default function ContactSection() {
             </div>
             
             <div className="space-y-3">
+              <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">Phone Number</label>
+              <input 
+                type="tel" 
+                name="phone"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="+44 (0) 20 7946 0123" 
+                className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text placeholder:text-stone-300 transition-colors"
+                required 
+              />
+            </div>
+            
+            <div className="space-y-3">
               <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">Project Interest</label>
-              <select className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text appearance-none cursor-pointer">
+              <select 
+                name="projectInterest"
+                value={formData.projectInterest}
+                onChange={(e) => setFormData({ ...formData, projectInterest: e.target.value })}
+                className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text appearance-none cursor-pointer"
+              >
                 <option>Residential Countertops</option>
                 <option>Commercial Flooring</option>
                 <option>Architectural Façades</option>
@@ -82,6 +133,9 @@ export default function ContactSection() {
               <label className="font-sans text-[9px] font-bold text-black/30 uppercase tracking-[0.3em]">Message</label>
               <textarea 
                 rows={3} 
+                name="message"
+                value={formData.message}
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="Tell us about your project..." 
                 className="w-full border-b border-editorial-border border-x-0 border-t-0 bg-transparent px-0 py-3 focus:ring-0 focus:border-black font-sans text-editorial-text placeholder:text-stone-300 resize-none transition-colors"
                 required

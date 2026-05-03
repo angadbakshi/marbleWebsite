@@ -17,18 +17,18 @@ export default function Navbar() {
 
         <div className="hidden md:flex gap-x-10 items-center font-bold text-[11px] uppercase tracking-[0.2em]">
           <a href="#collection" className="text-stone-400 hover:text-black transition-colors">Feature</a>
-          <button onClick={() => alert('Marble categories coming soon.')} className="text-black border-b border-black pb-0.5">Marble</button>
-          <button onClick={() => alert('Our Manifesto is being drafted.')} className="text-stone-400 hover:text-black transition-colors">Manifesto</button>
+          <a href="#collection" className="text-black border-b border-black pb-0.5">Marble</a>
+          <a href="/manifesto" className="text-stone-400 hover:text-black transition-colors">Manifesto</a>
           <a href="#contact" className="text-stone-400 hover:text-black transition-colors">Showrooms</a>
         </div>
 
         <div className="flex items-center gap-4 md:gap-8">
-          <button 
-            onClick={() => alert('Search functionality coming soon.')}
+          <a 
+            href="/search"
             className="hidden lg:flex items-center gap-2 text-stone-300 cursor-pointer hover:text-black transition-colors"
           >
             <Search size={18} strokeWidth={2.5} />
-          </button>
+          </a>
           <button 
             className="hidden sm:block border border-editorial-text text-editorial-text px-8 py-3 text-[10px] font-bold tracking-[0.2em] hover:bg-black hover:text-white transition-all uppercase whitespace-nowrap"
             onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
@@ -54,8 +54,8 @@ export default function Navbar() {
             className="absolute top-full left-0 w-full bg-[#FAF9F6] border-b border-editorial-border px-6 py-12 flex flex-col items-center space-y-8 md:hidden font-bold text-[11px] uppercase tracking-[0.3em]"
           >
             <a href="#collection" className="text-black" onClick={() => setIsMobileMenuOpen(false)}>Feature</a>
-            <button className="text-stone-400" onClick={() => { setIsMobileMenuOpen(false); alert('Marble categories coming soon.'); }}>Marble</button>
-            <button className="text-stone-400" onClick={() => { setIsMobileMenuOpen(false); alert('Our Manifesto is being drafted.'); }}>Manifesto</button>
+            <a href="#collection" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Marble</a>
+            <a href="/manifesto" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Manifesto</a>
             <a href="#contact" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Showrooms</a>
             <button 
               className="bg-black text-white px-10 py-4 w-full"

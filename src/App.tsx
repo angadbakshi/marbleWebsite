@@ -10,6 +10,7 @@ import TextureSection from './components/TextureSection';
 import ContactSection from './components/ContactSection';
 import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
+import WhatsAppFloater from './components/WhatsAppFloater';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
         <Newsletter />
       </main>
       <Footer />
+      <WhatsAppFloater />
     </div>
   );
 }

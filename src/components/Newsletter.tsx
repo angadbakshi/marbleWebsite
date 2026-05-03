@@ -1,6 +1,24 @@
 import { motion } from 'motion/react';
+import { useState } from 'react';
 
 export default function Newsletter() {
+  const [email, setEmail] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const subject = encodeURIComponent('Subscribe to Slab Archive Newsletter');
+    const body = encodeURIComponent(
+      `Hi,\n\n` +
+      `I would like to subscribe to your Slab Archive newsletter.\n\n` +
+      `Email: ${email}\n\n` +
+      `Please add me to your mailing list for monthly updates on material arrivals and architectural project features.\n\n` +
+      `Thank you!`
+    );
+    
+    window.location.href = `mailto:concierge@archivalstone.com?subject=${subject}&body=${body}`;
+  };
+
   return (
     <section className="py-24 px-6 md:px-12 bg-[#FAF9F6] border-t border-editorial-border">
       <div className="max-w-7xl mx-auto text-center">
@@ -29,11 +47,13 @@ export default function Newsletter() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           viewport={{ once: true }}
-          onSubmit={(e) => { e.preventDefault(); alert('Subscribed'); }}
+          onSubmit={handleSubmit}
           className="flex flex-col md:flex-row gap-0 max-w-xl mx-auto border border-editorial-border shadow-xl overflow-hidden"
         >
           <input 
             type="email" 
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="EMAIL ADDRESS" 
             className="flex-grow px-10 py-6 border-none focus:ring-0 font-sans text-[10px] font-bold tracking-[0.3em] bg-white placeholder:text-stone-300"
             required 

@@ -12,10 +12,10 @@ export default function Footer() {
               Defining the intersection of geology and architecture since 1984. Curated excellence in every slab.
             </p>
             <div className="flex gap-10">
-              <FooterIcon icon={<Globe size={16} strokeWidth={1.5} />} />
-              <FooterIcon icon={<Share2 size={16} strokeWidth={1.5} />} />
+              <FooterIcon icon={<Globe size={16} strokeWidth={1.5} />} href="https://www.archivalstone.com" />
+              <FooterIcon icon={<Share2 size={16} strokeWidth={1.5} />} href="https://instagram.com/archivalstone" />
               <FooterIcon icon={<Mail size={16} strokeWidth={1.5} />} href="mailto:concierge@archivalstone.com" />
-              <FooterIcon icon={<MessageSquare size={16} strokeWidth={1.5} />} />
+              <FooterIcon icon={<MessageSquare size={16} strokeWidth={1.5} />} href="https://linkedin.com/company/archivalstone" />
             </div>
           </div>
           
@@ -37,9 +37,6 @@ export default function Footer() {
               <span className="hover:text-black cursor-pointer transition-colors">NYC</span>
             </div>
             <div className="h-10 w-[1px] bg-black/5 hidden md:block"></div>
-            <div className="text-[10px] uppercase tracking-[0.3em] font-bold text-black/30">
-              Page 14 / 82
-            </div>
           </div>
         </div>
       </div>
@@ -47,32 +44,50 @@ export default function Footer() {
   );
 }
 
+const footerLinks = {
+  Inventory: {
+    Marble: "#collection",
+    Granite: "#collection",
+    Quartzite: "#collection"
+  },
+  Company: {
+    Sustainability: "/sustainability",
+    Technical: "/technical",
+    Careers: "/careers"
+  },
+  Support: {
+    Privacy: "/privacy",
+    Contact: "#contact",
+    Showrooms: "#contact"
+  }
+};
+
 function FooterColumn({ title, links }: { title: string; links: string[] }) {
   return (
     <div className="flex flex-col gap-6">
       <span className="font-sans font-bold text-black/40 text-[9px] tracking-[0.3em] uppercase mb-2">{title}</span>
-      {links.map((link) => (
-        <button 
-          key={link} 
-          onClick={() => alert(`${link} details coming soon.`)}
-          className="font-sans text-editorial-text hover:opacity-50 transition-all text-[11px] tracking-widest uppercase font-bold text-left cursor-pointer"
-        >
-          {link}
-        </button>
-      ))}
+      {links.map((link) => {
+        const href = footerLinks[title as keyof typeof footerLinks]?.[link as keyof (typeof footerLinks)[keyof typeof footerLinks]] || "#";
+        return (
+          <a 
+            key={link} 
+            href={href}
+            className="font-sans text-editorial-text hover:opacity-50 transition-all text-[11px] tracking-widest uppercase font-bold text-left"
+          >
+            {link}
+          </a>
+        );
+      })}
     </div>
   );
 }
 
 function FooterIcon({ icon, href }: { icon: React.ReactNode; href?: string }) {
   const content = (
-    <div 
-      onClick={() => !href && alert('Social link coming soon.')}
-      className="text-stone-400 hover:text-black cursor-pointer transition-all duration-300 transform hover:scale-110"
-    >
+    <div className="text-stone-400 hover:text-black cursor-pointer transition-all duration-300 transform hover:scale-110">
       {icon}
     </div>
   );
-  if (href) return <a href={href}>{content}</a>;
+  if (href) return <a href={href} target="_blank" rel="noopener noreferrer">{content}</a>;
   return content;
 }
