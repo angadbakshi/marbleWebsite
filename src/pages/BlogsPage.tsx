@@ -14,6 +14,7 @@ interface Blog {
   author: string;
   excerpt: string;
   content: string;
+  coverImage?: string;
 }
 
 export default function BlogsPage() {
@@ -65,7 +66,7 @@ export default function BlogsPage() {
                   {new Date(blog.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </span>
               </div>
-              <div className="md:col-span-9">
+              <div className="md:col-span-7">
                 <h2 className="font-serif text-2xl md:text-3xl italic text-stone-900 mb-3 tracking-tight">
                   {blog.title}
                 </h2>
@@ -76,6 +77,17 @@ export default function BlogsPage() {
                   Read Article
                 </span>
               </div>
+              {blog.coverImage ? (
+                <div className="md:col-span-2 overflow-hidden">
+                  <img
+                    src={blog.coverImage}
+                    alt={blog.title}
+                    className="w-full aspect-square object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+                  />
+                </div>
+              ) : (
+                <div className="md:col-span-2" />
+              )}
               <div className="md:col-span-1 flex justify-end pt-1">
                 <ArrowUpRight size={20} strokeWidth={1} className="text-stone-300 group-hover:text-black transition-colors transform group-hover:translate-x-1 group-hover:-translate-y-1 duration-300" />
               </div>

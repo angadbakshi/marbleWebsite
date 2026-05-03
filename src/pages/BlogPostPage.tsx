@@ -14,6 +14,7 @@ interface Blog {
   author: string;
   excerpt: string;
   content: string;
+  coverImage?: string;
 }
 
 export default function BlogPostPage() {
@@ -60,7 +61,7 @@ export default function BlogPostPage() {
       <SEOHead
         title={`${blog.title} | ${s.seo?.siteName || s.brand.name}`}
         description={blog.excerpt || s.seo?.defaultDescription}
-        ogImage={s.seo?.defaultOgImage}
+        ogImage={blog.coverImage || s.seo?.defaultOgImage}
         ogType="article"
         canonicalPath={`/blog/${blog.id}`}
       />
@@ -76,6 +77,16 @@ export default function BlogPostPage() {
           Journal
         </button>
 
+        {blog.coverImage && (
+          <div className="w-full mb-12 overflow-hidden">
+            <img
+              src={blog.coverImage}
+              alt={blog.title}
+              className="w-full max-h-[520px] object-cover"
+            />
+          </div>
+        )}
+
         <header className="mb-12 border-b border-stone-200 pb-10">
           <span className="font-sans text-stone-400 font-bold mb-3 block uppercase text-[9px] tracking-[0.4em]">
             {new Date(blog.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })}
@@ -87,9 +98,27 @@ export default function BlogPostPage() {
         </header>
 
         <div className="font-sans text-stone-600 text-base leading-relaxed space-y-6">
-          {blog.content.split('\n\n').map((para, i) => (
-            <p key={i} className="font-light">{para}</p>
-          ))}
+          {blog.content.split('\n\n').map((block, i) => {
+            const trimmed = block.trim();
+            const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+            if (imgMatch) {
+              return (
+                <figure key={i} className="my-10">
+                  <img
+                    src={imgMatch[2]}
+                    alt={imgMatch[1]}
+                    className="w-full object-cover"
+                  />
+                  {imgMatch[1] && imgMatch[1] !== 'Image caption' && (
+                    <figcaption className="mt-3 font-sans text-[10px] uppercase tracking-[0.3em] text-stone-400 text-center">
+                      {imgMatch[1]}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            }
+            return <p key={i} className="font-light">{block}</p>;
+          })}
         </div>
       </main>
       <Footer />

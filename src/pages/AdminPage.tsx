@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen, Mail, Users, Settings, GripVertical } from 'lucide-react';
 import { SETTINGS_DEFAULTS, SiteSettings, useSiteSettings } from '../context/SiteSettings';
@@ -30,6 +30,7 @@ interface Blog {
   author: string;
   excerpt: string;
   content: string;
+  coverImage?: string;
 }
 
 interface Enquiry {
@@ -56,7 +57,7 @@ const BLANK_PRODUCT: Omit<Product, 'id'> = {
 
 const BLANK_BLOG: Omit<Blog, 'id'> = {
   title: '', date: new Date().toISOString().split('T')[0], author: '',
-  excerpt: '', content: '',
+  excerpt: '', content: '', coverImage: '',
 };
 
 // ---- API helpers ----
@@ -496,9 +497,55 @@ function BlogForm({
   const [form, setForm] = useState<Omit<Blog, 'id'>>(initial ? { ...initial } : { ...BLANK_BLOG });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [contentImgUploading, setContentImgUploading] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
 
   function set(field: string, value: any) {
     setForm(f => ({ ...f, [field]: value }));
+  }
+
+  async function uploadImage(file: File, onUrl: (url: string) => void, setLoading: (v: boolean) => void) {
+    setLoading(true);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await fetch('/api/upload', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Upload failed');
+      const { url } = await res.json();
+      onUrl(url);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadImage(file, url => set('coverImage', url), setCoverUploading);
+    e.target.value = '';
+  }
+
+  async function handleContentImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadImage(file, url => {
+      const tag = `\n\n![Image caption](${url})\n\n`;
+      const el = contentRef.current;
+      if (el) {
+        const start = el.selectionStart ?? form.content.length;
+        const end = el.selectionEnd ?? form.content.length;
+        const next = form.content.slice(0, start) + tag + form.content.slice(end);
+        setForm(f => ({ ...f, content: next }));
+        setTimeout(() => { el.focus(); el.setSelectionRange(start + tag.length, start + tag.length); }, 0);
+      } else {
+        setForm(f => ({ ...f, content: f.content + tag }));
+      }
+    }, setContentImgUploading);
+    e.target.value = '';
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -507,17 +554,9 @@ function BlogForm({
     setSaving(true);
     try {
       if (initial) {
-        await apiFetch(`/api/blogs/${initial.id}`, {
-          method: 'PUT',
-          headers: authHeaders(token),
-          body: JSON.stringify(form),
-        });
+        await apiFetch(`/api/blogs/${initial.id}`, { method: 'PUT', headers: authHeaders(token), body: JSON.stringify(form) });
       } else {
-        await apiFetch('/api/blogs', {
-          method: 'POST',
-          headers: authHeaders(token),
-          body: JSON.stringify(form),
-        });
+        await apiFetch('/api/blogs', { method: 'POST', headers: authHeaders(token), body: JSON.stringify(form) });
       }
       onSave();
     } catch (err: any) {
@@ -527,33 +566,84 @@ function BlogForm({
     }
   }
 
+  const fc = "w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400";
+  const lc = "block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5";
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">Title *</label>
-        <input value={form.title} onChange={e => set('title', e.target.value)} required className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400" />
+        <label className={lc}>Title *</label>
+        <input value={form.title} onChange={e => set('title', e.target.value)} required className={fc} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">Date</label>
-          <input type="date" value={form.date} onChange={e => set('date', e.target.value)} className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400" />
+          <label className={lc}>Date</label>
+          <input type="date" value={form.date} onChange={e => set('date', e.target.value)} className={fc} />
         </div>
         <div>
-          <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">Author</label>
-          <input value={form.author} onChange={e => set('author', e.target.value)} className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400" />
+          <label className={lc}>Author</label>
+          <input value={form.author} onChange={e => set('author', e.target.value)} className={fc} />
         </div>
       </div>
       <div>
-        <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">Excerpt (short summary)</label>
-        <textarea rows={2} value={form.excerpt} onChange={e => set('excerpt', e.target.value)} className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400 resize-y" />
+        <label className={lc}>Excerpt (short summary)</label>
+        <textarea rows={2} value={form.excerpt} onChange={e => set('excerpt', e.target.value)} className={`${fc} resize-y`} />
       </div>
+
+      {/* Cover / Featured image */}
       <div>
-        <label className="block font-sans text-[9px] font-bold uppercase tracking-[0.3em] text-stone-400 mb-1.5">Content (separate paragraphs with a blank line)</label>
-        <textarea rows={12} value={form.content} onChange={e => set('content', e.target.value)} className="w-full border border-stone-200 bg-white px-3 py-2 font-sans text-sm text-stone-800 focus:outline-none focus:border-stone-400 resize-y" />
+        <label className={lc}>Featured Image <span className="normal-case font-normal text-stone-300">(shown as hero at top of article + on blog list)</span></label>
+        <div className="flex items-start gap-3">
+          <div className="flex-1 space-y-2">
+            <input
+              className={fc}
+              placeholder="Paste image URL…"
+              value={form.coverImage ?? ''}
+              onChange={e => set('coverImage', e.target.value)}
+            />
+            <label className={`flex items-center gap-2 cursor-pointer border border-dashed border-stone-300 hover:border-stone-500 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 hover:text-stone-700 transition-colors ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+              {coverUploading ? 'Uploading…' : 'Upload Cover Image'}
+              <input type="file" accept="image/*" className="hidden" disabled={coverUploading} onChange={handleCoverUpload} />
+            </label>
+          </div>
+          {form.coverImage ? (
+            <div className="relative shrink-0">
+              <img src={form.coverImage} alt="Cover" className="h-20 w-32 object-cover border border-stone-200" />
+              <button type="button" onClick={() => set('coverImage', '')} className="absolute -top-2 -right-2 w-5 h-5 bg-black text-white flex items-center justify-center hover:bg-red-600 transition-colors"><X size={10} /></button>
+            </div>
+          ) : (
+            <div className="shrink-0 h-20 w-32 border border-dashed border-stone-200 flex items-center justify-center">
+              <span className="font-sans text-[9px] text-stone-300 uppercase tracking-widest text-center">No image</span>
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Content */}
+      <div>
+        <label className={lc}>
+          Content <span className="normal-case font-normal text-stone-300">(blank line = new paragraph · use <code className="font-mono">![Caption](url)</code> on its own line to embed an image)</span>
+        </label>
+        <textarea
+          ref={contentRef}
+          rows={14}
+          value={form.content}
+          onChange={e => set('content', e.target.value)}
+          className={`${fc} resize-y font-mono text-xs`}
+        />
+        {/* Insert image into content */}
+        <label className={`mt-2 flex items-center gap-2 w-max cursor-pointer border border-dashed border-stone-300 hover:border-stone-500 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 hover:text-stone-700 transition-colors ${contentImgUploading ? 'opacity-50 pointer-events-none' : ''}`}>
+          {contentImgUploading ? 'Uploading…' : '+ Insert Image into Content'}
+          <input type="file" accept="image/*" className="hidden" disabled={contentImgUploading} onChange={handleContentImageUpload} />
+        </label>
+        <p className="mt-1 font-sans text-[9px] text-stone-300 leading-relaxed">
+          Click inside the content area to position cursor, then click above to upload and insert an image at that position.
+        </p>
+      </div>
+
       {error && <p className="font-sans text-xs text-red-500">{error}</p>}
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={saving} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
+        <button type="submit" disabled={saving || coverUploading || contentImgUploading} className="flex items-center gap-2 border border-stone-900 text-stone-900 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-black hover:text-white transition-all disabled:opacity-40">
           <Check size={14} />{saving ? 'Saving…' : 'Save'}
         </button>
         <button type="button" onClick={onCancel} className="flex items-center gap-2 border border-stone-200 text-stone-500 px-6 py-2.5 text-[10px] font-bold tracking-[0.2em] uppercase hover:border-stone-400 transition-all">
