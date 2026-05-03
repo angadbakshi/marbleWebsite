@@ -3,20 +3,24 @@ import { useState } from 'react';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'duplicate' | 'error'>('idle');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const subject = encodeURIComponent('Subscribe to Slab Archive Newsletter');
-    const body = encodeURIComponent(
-      `Hi,\n\n` +
-      `I would like to subscribe to your Slab Archive newsletter.\n\n` +
-      `Email: ${email}\n\n` +
-      `Please add me to your mailing list for monthly updates on material arrivals and architectural project features.\n\n` +
-      `Thank you!`
-    );
-    
-    window.location.href = `mailto:concierge@archivalstone.com?subject=${subject}&body=${body}`;
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (res.status === 409) { setStatus('duplicate'); return; }
+      if (!res.ok) throw new Error();
+      setStatus('sent');
+      setEmail('');
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -57,14 +61,22 @@ export default function Newsletter() {
             placeholder="EMAIL ADDRESS" 
             className="flex-grow px-10 py-6 border-none focus:ring-0 font-sans text-[10px] font-bold tracking-[0.3em] bg-white placeholder:text-stone-300"
             required 
+            disabled={status === 'sent'}
           />
           <button 
             type="submit"
-            className="bg-editorial-text text-white px-12 py-6 font-sans font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-stone-800 transition-all"
+            disabled={status === 'sending' || status === 'sent'}
+            className="bg-editorial-text text-white px-12 py-6 font-sans font-bold text-[10px] uppercase tracking-[0.3em] hover:bg-stone-800 transition-all disabled:opacity-60"
           >
-            Join Archive
+            {status === 'sending' ? 'Joining…' : status === 'sent' ? 'Subscribed ✓' : 'Join Archive'}
           </button>
         </motion.form>
+        {status === 'duplicate' && (
+          <p className="mt-4 font-sans text-xs text-stone-400">This email is already subscribed.</p>
+        )}
+        {status === 'error' && (
+          <p className="mt-4 font-sans text-xs text-red-500">Something went wrong. Please try again.</p>
+        )}
       </div>
     </section>
   );

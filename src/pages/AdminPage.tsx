@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Check, LogOut, Package, BookOpen, Mail, Users } from 'lucide-react';
 
 // ---- Types ----
 interface Product {
@@ -24,6 +24,22 @@ interface Blog {
   author: string;
   excerpt: string;
   content: string;
+}
+
+interface Enquiry {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  projectInterest: string;
+  message: string;
+  submittedAt: string;
+}
+
+interface Subscriber {
+  email: string;
+  subscribedAt: string;
 }
 
 const BLANK_PRODUCT: Omit<Product, 'id'> = {
@@ -301,15 +317,17 @@ function BlogForm({
 export default function AdminPage() {
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('cms_token'));
-  const [tab, setTab] = useState<'products' | 'blogs'>('products');
+  const [tab, setTab] = useState<'products' | 'blogs' | 'enquiries' | 'subscribers'>('products');
 
   const [products, setProducts] = useState<Product[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
 
   const [editingProduct, setEditingProduct] = useState<Product | 'new' | null>(null);
   const [editingBlog, setEditingBlog] = useState<Blog | 'new' | null>(null);
 
-  const [deleteConfirm, setDeleteConfirm] = useState<{ type: 'product' | 'blog'; id: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ type: 'product' | 'blog' | 'enquiry' | 'subscriber'; id: string } | null>(null);
 
   function logout() {
     localStorage.removeItem('cms_token');
@@ -324,18 +342,33 @@ export default function AdminPage() {
     fetch('/api/blogs').then(r => r.json()).then(setBlogs).catch(() => {});
   }
 
+  function loadEnquiries(t: string) {
+    fetch('/api/enquiries', { headers: { Authorization: `Bearer ${t}` } })
+      .then(r => r.json()).then(setEnquiries).catch(() => {});
+  }
+
+  function loadSubscribers(t: string) {
+    fetch('/api/subscribers', { headers: { Authorization: `Bearer ${t}` } })
+      .then(r => r.json()).then(setSubscribers).catch(() => {});
+  }
+
   useEffect(() => {
-    if (token) { loadProducts(); loadBlogs(); }
+    if (token) { loadProducts(); loadBlogs(); loadEnquiries(token); loadSubscribers(token); }
   }, [token]);
 
-  async function deleteItem(type: 'product' | 'blog', id: string) {
+  async function deleteItem(type: 'product' | 'blog' | 'enquiry' | 'subscriber', id: string) {
     if (!token) return;
-    await apiFetch(`/api/${type === 'product' ? 'products' : 'blogs'}/${id}`, {
-      method: 'DELETE',
-      headers: authHeaders(token),
-    });
+    const urlMap = {
+      product: `/api/products/${id}`,
+      blog: `/api/blogs/${id}`,
+      enquiry: `/api/enquiries/${id}`,
+      subscriber: `/api/subscribers/${encodeURIComponent(id)}`,
+    };
+    await apiFetch(urlMap[type], { method: 'DELETE', headers: authHeaders(token) });
     if (type === 'product') loadProducts();
-    else loadBlogs();
+    else if (type === 'blog') loadBlogs();
+    else if (type === 'enquiry') loadEnquiries(token);
+    else loadSubscribers(token);
     setDeleteConfirm(null);
   }
 
@@ -359,14 +392,16 @@ export default function AdminPage() {
       <div className="max-w-6xl mx-auto px-6 py-10">
         {/* Tabs */}
         <div className="flex gap-8 border-b border-stone-200 mb-10">
-          {(['products', 'blogs'] as const).map(t => (
+          {(['products', 'blogs', 'enquiries', 'subscribers'] as const).map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`flex items-center gap-2 pb-3 font-sans text-[10px] font-bold uppercase tracking-[0.3em] border-b-2 -mb-px transition-colors ${tab === t ? 'border-black text-black' : 'border-transparent text-stone-400 hover:text-black'}`}
             >
-              {t === 'products' ? <Package size={14} /> : <BookOpen size={14} />}
+              {t === 'products' ? <Package size={14} /> : t === 'blogs' ? <BookOpen size={14} /> : t === 'enquiries' ? <Mail size={14} /> : <Users size={14} />}
               {t}
+              {t === 'enquiries' && enquiries.length > 0 && <span className="ml-1 bg-stone-900 text-white text-[8px] rounded-full px-1.5 py-0.5">{enquiries.length}</span>}
+              {t === 'subscribers' && subscribers.length > 0 && <span className="ml-1 bg-stone-900 text-white text-[8px] rounded-full px-1.5 py-0.5">{subscribers.length}</span>}
             </button>
           ))}
         </div>
@@ -457,6 +492,65 @@ export default function AdminPage() {
                     <button onClick={() => setEditingBlog(b)} className="p-2 text-stone-400 hover:text-black transition-colors"><Pencil size={14} /></button>
                     <button onClick={() => setDeleteConfirm({ type: 'blog', id: b.id })} className="p-2 text-stone-400 hover:text-red-500 transition-colors"><Trash2 size={14} /></button>
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {/* Enquiries Tab */}
+        {tab === 'enquiries' && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-serif text-2xl italic text-stone-900">Enquiries <span className="font-sans text-sm not-italic text-stone-400 ml-2">{enquiries.length}</span></h2>
+            </div>
+            <div className="space-y-2">
+              {enquiries.length === 0 && (
+                <p className="font-sans text-sm text-stone-400 py-8 text-center">No enquiries yet.</p>
+              )}
+              {[...enquiries].reverse().map(eq => (
+                <div key={eq.id} className="border border-stone-200 bg-white px-5 py-4 group">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-serif text-base italic text-stone-900">{eq.firstName} {eq.lastName}</div>
+                      <div className="font-sans text-[9px] text-stone-400 uppercase tracking-[0.2em] mt-0.5">
+                        {eq.email}{eq.phone ? ` · ${eq.phone}` : ''} · {eq.projectInterest}
+                      </div>
+                      {eq.message && <p className="font-sans text-sm text-stone-500 mt-2 font-light">{eq.message}</p>}
+                      <div className="font-sans text-[9px] text-stone-300 mt-2">
+                        {new Date(eq.submittedAt).toLocaleString('en-GB')}
+                      </div>
+                    </div>
+                    <button onClick={() => setDeleteConfirm({ type: 'enquiry', id: String(eq.id) })} className="p-2 text-stone-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 mt-0.5 flex-shrink-0">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Subscribers Tab */}
+        {tab === 'subscribers' && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-serif text-2xl italic text-stone-900">Subscribers <span className="font-sans text-sm not-italic text-stone-400 ml-2">{subscribers.length}</span></h2>
+            </div>
+            <div className="space-y-2">
+              {subscribers.length === 0 && (
+                <p className="font-sans text-sm text-stone-400 py-8 text-center">No subscribers yet.</p>
+              )}
+              {[...subscribers].reverse().map(sub => (
+                <div key={sub.email} className="flex items-center gap-4 border border-stone-200 bg-white px-5 py-4 group">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-sans text-sm text-stone-700">{sub.email}</div>
+                    <div className="font-sans text-[9px] text-stone-300 mt-0.5">
+                      {new Date(sub.subscribedAt).toLocaleString('en-GB')}
+                    </div>
+                  </div>
+                  <button onClick={() => setDeleteConfirm({ type: 'subscriber', id: sub.email })} className="p-2 text-stone-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0">
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               ))}
             </div>

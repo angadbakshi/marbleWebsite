@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1777812152035,
+    "firstName": "Test",
+    "lastName": "User",
+    "email": "test@example.com",
+    "phone": "123",
+    "projectInterest": "Residential",
+    "message": "Hello",
+    "submittedAt": "2026-05-03T12:42:32.035Z"
+  },
+  {
+    "id": 1777812253891,
+    "firstName": "abc ",
+    "lastName": "Test",
+    "email": "test@test.com",
+    "phone": "1231231231",
+    "projectInterest": "Residential Countertops",
+    "message": "mesaage....",
+    "submittedAt": "2026-05-03T12:44:13.891Z"
+  }
+]

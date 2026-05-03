@@ -23,6 +23,8 @@ app.use(express.json());
 const dataDir = path.join(__dirname, 'data');
 const productsFile = path.join(dataDir, 'products.json');
 const blogsFile = path.join(dataDir, 'blogs.json');
+const enquiriesFile = path.join(dataDir, 'enquiries.json');
+const subscribersFile = path.join(dataDir, 'subscribers.json');
 
 function readJSON(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -149,6 +151,62 @@ app.delete('/api/blogs/:id', requireAuth, (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'Not found' });
   blogs.splice(idx, 1);
   writeJSON(blogsFile, blogs);
+  res.json({ success: true });
+});
+
+// --- Enquiries routes ---
+app.post('/api/enquiries', (req, res) => {
+  const { firstName, lastName, email, phone, projectInterest, message } = req.body;
+  if (!firstName || !email) return res.status(400).json({ error: 'firstName and email are required' });
+  const enquiries = readJSON(enquiriesFile);
+  const entry = {
+    id: Date.now(),
+    firstName, lastName, email, phone,
+    projectInterest: projectInterest || '',
+    message: message || '',
+    submittedAt: new Date().toISOString(),
+  };
+  enquiries.push(entry);
+  writeJSON(enquiriesFile, enquiries);
+  res.status(201).json({ success: true });
+});
+
+app.get('/api/enquiries', requireAuth, (req, res) => {
+  res.json(readJSON(enquiriesFile));
+});
+
+app.delete('/api/enquiries/:id', requireAuth, (req, res) => {
+  const enquiries = readJSON(enquiriesFile);
+  const idx = enquiries.findIndex(e => String(e.id) === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Not found' });
+  enquiries.splice(idx, 1);
+  writeJSON(enquiriesFile, enquiries);
+  res.json({ success: true });
+});
+
+// --- Subscribers routes ---
+app.post('/api/subscribers', (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: 'email is required' });
+  const subscribers = readJSON(subscribersFile);
+  if (subscribers.find(s => s.email === email)) {
+    return res.status(409).json({ error: 'Already subscribed' });
+  }
+  subscribers.push({ email, subscribedAt: new Date().toISOString() });
+  writeJSON(subscribersFile, subscribers);
+  res.status(201).json({ success: true });
+});
+
+app.get('/api/subscribers', requireAuth, (req, res) => {
+  res.json(readJSON(subscribersFile));
+});
+
+app.delete('/api/subscribers/:email', requireAuth, (req, res) => {
+  const subscribers = readJSON(subscribersFile);
+  const idx = subscribers.findIndex(s => s.email === decodeURIComponent(req.params.email));
+  if (idx === -1) return res.status(404).json({ error: 'Not found' });
+  subscribers.splice(idx, 1);
+  writeJSON(subscribersFile, subscribers);
   res.json({ success: true });
 });
 

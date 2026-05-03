@@ -11,20 +11,23 @@ export default function ContactSection() {
     projectInterest: 'Residential Countertops',
     message: ''
   });
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    const subject = encodeURIComponent(`Archival Stone Inquiry - ${formData.projectInterest}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.firstName} ${formData.lastName}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone}\n` +
-      `Project Interest: ${formData.projectInterest}\n\n` +
-      `Message:\n${formData.message}`
-    );
-    
-    window.location.href = `mailto:concierge@archivalstone.com?subject=${subject}&body=${body}`;
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error();
+      setStatus('sent');
+      setFormData({ firstName: '', lastName: '', email: '', phone: '', projectInterest: 'Residential Countertops', message: '' });
+    } catch {
+      setStatus('error');
+    }
   };
 
   return (
@@ -144,10 +147,14 @@ export default function ContactSection() {
             
             <button 
               type="submit"
-              className="w-full bg-editorial-text text-white py-6 font-sans font-bold text-[10px] uppercase tracking-[0.4em] hover:bg-stone-800 transition-all"
+              disabled={status === 'sending' || status === 'sent'}
+              className="w-full bg-editorial-text text-white py-6 font-sans font-bold text-[10px] uppercase tracking-[0.4em] hover:bg-stone-800 transition-all disabled:opacity-60"
             >
-              Send Request &rarr;
+              {status === 'sending' ? 'Sending…' : status === 'sent' ? 'Request Sent ✓' : 'Send Request →'}
             </button>
+            {status === 'error' && (
+              <p className="font-sans text-xs text-red-500 text-center pt-2">Something went wrong. Please try again.</p>
+            )}
           </form>
         </motion.div>
       </div>
