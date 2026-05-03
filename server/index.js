@@ -114,6 +114,82 @@ app.put('/api/settings', requireAuth, (req, res) => {
   res.json(req.body);
 });
 
+// --- llms.txt (AI/LLM discoverability) ---
+app.get('/llms.txt', (req, res) => {
+  const s = readJSON(settingsFile);
+  const products = readJSON(productsFile);
+  const blogs = readJSON(blogsFile);
+  const siteUrl = s.aeo?.siteUrl || `${req.protocol}://${req.get('host')}`;
+  const name = s.brand?.name || 'stone.';
+  const desc = s.aeo?.organizationDescription || s.seo?.defaultDescription || '';
+  const lines = [
+    `# ${name}`,
+    `> ${desc}`,
+    '',
+    `## About`,
+    `${name} is a curated natural stone company offering premium marble, granite, and quartzite slabs.`,
+    ...(s.aeo?.foundingYear ? [`Founded: ${s.aeo.foundingYear}`] : []),
+    ...(s.contact?.address ? [`Address: ${s.contact.address}`] : []),
+    ...(s.contact?.phone ? [`Phone: ${s.contact.phone}`] : []),
+    ...(s.contact?.email ? [`Email: ${s.contact.email}`] : []),
+    '',
+    `## Products (${products.length} items)`,
+    ...products.map(p => `- [${p.name}](${siteUrl}/products/${p.id}) — ${p.category}, origin: ${p.origin}`),
+    '',
+    `## Journal / Blog (${blogs.length} posts)`,
+    ...blogs.map(b => `- [${b.title}](${siteUrl}/blog/${b.id})${b.date ? ` (${b.date})` : ''}`),
+    '',
+    `## Important URLs`,
+    `- Homepage: ${siteUrl}/`,
+    `- Collection: ${siteUrl}/#collection`,
+    `- Blog: ${siteUrl}/blog`,
+    `- Contact: ${siteUrl}/#contact`,
+    '',
+    `## Categories`,
+    ...(s.categories || []).map(c => `- ${c}`),
+    '',
+    `*Generated automatically. Last updated: ${new Date().toISOString().split('T')[0]}*`,
+  ];
+  res.type('text/plain').send(lines.join('\n'));
+});
+
+// --- sitemap.xml ---
+app.get('/sitemap.xml', (req, res) => {
+  const s = readJSON(settingsFile);
+  const products = readJSON(productsFile);
+  const blogs = readJSON(blogsFile);
+  const siteUrl = (s.aeo?.siteUrl || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  const now = new Date().toISOString().split('T')[0];
+
+  const url = (loc, priority = '0.8', freq = 'weekly') =>
+    `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+
+  const urls = [
+    url(`${siteUrl}/`, '1.0', 'daily'),
+    url(`${siteUrl}/blog`, '0.8', 'weekly'),
+    ...products.map(p => url(`${siteUrl}/products/${p.id}`, '0.9', 'weekly')),
+    ...blogs.map(b => url(`${siteUrl}/blog/${b.id}`, '0.7', 'monthly')),
+  ];
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
+  res.type('application/xml').send(xml);
+});
+
+// --- robots.txt ---
+app.get('/robots.txt', (req, res) => {
+  const s = readJSON(settingsFile);
+  const siteUrl = (s.aeo?.siteUrl || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  res.type('text/plain').send([
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    '',
+    `Sitemap: ${siteUrl}/sitemap.xml`,
+    `# LLM training / AI indexing`,
+    `# llms.txt: ${siteUrl}/llms.txt`,
+  ].join('\n'));
+});
+
 // --- Products routes ---
 app.get('/api/products', (req, res) => {
   res.json(readJSON(productsFile));

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useSiteSettings } from '../context/SiteSettings';
 
 interface SEOHeadProps {
   title?: string;
@@ -17,6 +18,8 @@ export default function SEOHead({
   ogType = 'website',
   canonicalPath,
 }: SEOHeadProps) {
+  const s = useSiteSettings();
+  const faviconUrl = s.brand?.faviconUrl;
   const canonical = canonicalPath
     ? `${window.location.origin}${canonicalPath}`
     : undefined;
@@ -39,6 +42,11 @@ export default function SEOHead({
       {ogImage && <meta name="twitter:image" content={ogImage} />}
       {/* Canonical */}
       {canonical && <link rel="canonical" href={canonical} />}
+      {/* Favicon */}
+      {faviconUrl && <link rel="icon" href={faviconUrl} />}
+      {faviconUrl && <link rel="apple-touch-icon" href={faviconUrl} />}
+      {/* Sitemap discovery */}
+      <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     </Helmet>
   );
 }

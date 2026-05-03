@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEOHead from '../components/SEOHead';
+import { BlogListStructuredData } from '../components/StructuredData';
 import { useSiteSettings } from '../context/SiteSettings';
 
 interface Blog {
@@ -33,6 +34,7 @@ export default function BlogsPage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] border-[16px] border-white flex flex-col">
       <SEOHead title={seoTitle} description={seoDesc} ogImage={s.seo?.defaultOgImage} canonicalPath="/blog" />
+      <BlogListStructuredData blogs={blogs} />
       <Navbar />
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 md:px-12 py-24">
 

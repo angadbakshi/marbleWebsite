@@ -887,6 +887,7 @@ function SiteSettingsTab({
   token: string;
 }) {
   const [logoUploading, setLogoUploading] = useState(false);
+  const [faviconUploading, setFaviconUploading] = useState(false);
   const [heroUploading, setHeroUploading] = useState(false);
   const [textureUploading, setTextureUploading] = useState(false);
 
@@ -1051,6 +1052,51 @@ function SiteSettingsTab({
           ) : (
             <div className="flex-shrink-0 h-16 w-24 border border-dashed border-stone-200 flex items-center justify-center">
               <span className="font-sans text-[9px] text-stone-300 uppercase tracking-widest">No logo</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Favicon upload */}
+      <div className="mb-4">
+        <label className={lc}>Favicon (browser tab icon)</label>
+        <div className="flex items-start gap-4">
+          <div className="flex-1 space-y-2">
+            <input
+              className={ic}
+              placeholder="Paste image URL or upload below…"
+              value={settings.brand.faviconUrl ?? ''}
+              onChange={e => set('brand.faviconUrl', e.target.value)}
+            />
+            <label className="flex items-center gap-2 cursor-pointer border border-dashed border-stone-300 hover:border-stone-500 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400 hover:text-stone-700 transition-colors">
+              {faviconUploading ? 'Uploading…' : 'Upload Favicon File'}
+              <input
+                type="file"
+                accept="image/x-icon,image/png,image/svg+xml,image/webp,image/jpeg"
+                className="hidden"
+                disabled={faviconUploading}
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) uploadImage('brand.faviconUrl', file, setFaviconUploading);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+          {settings.brand.faviconUrl ? (
+            <div className="relative flex-shrink-0">
+              <img src={settings.brand.faviconUrl} alt="Favicon preview" className="h-10 w-10 object-contain border border-stone-200 bg-white p-1" />
+              <button
+                onClick={() => set('brand.faviconUrl', '')}
+                className="absolute -top-2 -right-2 w-5 h-5 bg-black text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+                title="Remove favicon"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ) : (
+            <div className="flex-shrink-0 h-10 w-10 border border-dashed border-stone-200 flex items-center justify-center">
+              <span className="font-sans text-[9px] text-stone-300 uppercase tracking-widest text-center">ico</span>
             </div>
           )}
         </div>
@@ -1409,6 +1455,73 @@ function SiteSettingsTab({
             />
           </div>
         </div>
+      </div>
+
+      {/* AEO / AI Discoverability */}
+      <SectionTitle title="AEO / AI Discoverability" />
+      <p className="text-[10px] font-sans text-stone-400 uppercase tracking-[0.3em] mb-6">
+        These settings power <strong className="text-stone-600">/llms.txt</strong>, <strong className="text-stone-600">/sitemap.xml</strong>, and JSON-LD structured data — making your site readable by AI search engines (ChatGPT, Perplexity, Google Gemini, etc.).
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label className={lc}>Site URL <span className="text-stone-400">(e.g. https://yoursite.com)</span></label>
+          <input className={ic} value={settings.aeo?.siteUrl ?? ''} onChange={e => set('aeo.siteUrl', e.target.value)} placeholder="https://yoursite.com" />
+        </div>
+        <div>
+          <label className={lc}>Organization Type</label>
+          <select className={ic} value={settings.aeo?.organizationType ?? 'LocalBusiness'} onChange={e => set('aeo.organizationType', e.target.value)}>
+            <option value="LocalBusiness">LocalBusiness</option>
+            <option value="Organization">Organization</option>
+            <option value="Store">Store</option>
+            <option value="HomeAndConstructionBusiness">HomeAndConstructionBusiness</option>
+            <option value="ProfessionalService">ProfessionalService</option>
+          </select>
+        </div>
+        <div>
+          <label className={lc}>Founding Year</label>
+          <input className={ic} value={settings.aeo?.foundingYear ?? ''} onChange={e => set('aeo.foundingYear', e.target.value)} placeholder="1984" />
+        </div>
+        <div>
+          <label className={lc}>Price Range</label>
+          <input className={ic} value={settings.aeo?.priceRange ?? ''} onChange={e => set('aeo.priceRange', e.target.value)} placeholder="$$$" />
+        </div>
+      </div>
+      <div className="mb-4">
+        <label className={lc}>AI Summary <span className="text-stone-400">(What should AI models say about your business?)</span></label>
+        <textarea rows={3} className={tac} value={settings.aeo?.organizationDescription ?? ''} onChange={e => set('aeo.organizationDescription', e.target.value)} placeholder="We are a premium archival stone supplier specialising in rare marble, granite and quartzite slabs for luxury architectural projects worldwide." />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label className={lc}>Street Address</label>
+          <input className={ic} value={settings.aeo?.addressStreet ?? ''} onChange={e => set('aeo.addressStreet', e.target.value)} placeholder="124 Archival Way" />
+        </div>
+        <div>
+          <label className={lc}>City</label>
+          <input className={ic} value={settings.aeo?.addressCity ?? ''} onChange={e => set('aeo.addressCity', e.target.value)} placeholder="London" />
+        </div>
+        <div>
+          <label className={lc}>Region / State</label>
+          <input className={ic} value={settings.aeo?.addressRegion ?? ''} onChange={e => set('aeo.addressRegion', e.target.value)} placeholder="England" />
+        </div>
+        <div>
+          <label className={lc}>Country Code</label>
+          <input className={ic} value={settings.aeo?.addressCountry ?? ''} onChange={e => set('aeo.addressCountry', e.target.value)} placeholder="GB" />
+        </div>
+        <div>
+          <label className={lc}>Latitude</label>
+          <input className={ic} value={settings.aeo?.latitude ?? ''} onChange={e => set('aeo.latitude', e.target.value)} placeholder="51.5074" />
+        </div>
+        <div>
+          <label className={lc}>Longitude</label>
+          <input className={ic} value={settings.aeo?.longitude ?? ''} onChange={e => set('aeo.longitude', e.target.value)} placeholder="-0.1278" />
+        </div>
+      </div>
+      <div className="bg-stone-50 border border-stone-200 rounded p-4 text-[10px] font-sans text-stone-500 leading-relaxed mb-6">
+        <strong className="text-stone-700 uppercase tracking-[0.2em]">Auto-generated endpoints:</strong><br />
+        <span className="text-stone-400">After saving, these are live at:</span><br />
+        <code className="text-stone-700">/llms.txt</code> — plain-text site summary for LLM crawlers<br />
+        <code className="text-stone-700">/sitemap.xml</code> — XML sitemap for search engines<br />
+        <code className="text-stone-700">/robots.txt</code> — crawler rules referencing both above
       </div>
 
       {/* Bottom save */}

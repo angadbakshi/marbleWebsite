@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import WhatsAppFloater from '../components/WhatsAppFloater';
 import ContactSection from '../components/ContactSection';
 import SEOHead from '../components/SEOHead';
+import { ProductStructuredData } from '../components/StructuredData';
 import { useSiteSettings } from '../context/SiteSettings';
 
 interface Product {
@@ -98,6 +99,7 @@ export default function ProductPage() {
         ogType="website"
         canonicalPath={`/products/${product.id}`}
       />
+      <ProductStructuredData product={product} />
       <Navbar />
       <main className="flex-1 max-w-7xl mx-auto w-full px-6 md:px-12 py-16">
 

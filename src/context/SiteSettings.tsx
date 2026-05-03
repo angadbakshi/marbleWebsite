@@ -22,7 +22,7 @@ export interface Stat {
 }
 
 export interface SiteSettings {
-  brand: { name: string; tagline: string; logoUrl?: string };
+  brand: { name: string; tagline: string; logoUrl?: string; faviconUrl?: string };
   navbar: { ctaLabel: string };
   hero: {
     headline: string;
@@ -59,6 +59,19 @@ export interface SiteSettings {
   whatsapp: { number: string; message: string };
   categories: string[];
   analytics: { googleAnalyticsId: string };
+  aeo: {
+    siteUrl: string;
+    organizationType: string;
+    organizationDescription: string;
+    foundingYear: string;
+    priceRange: string;
+    addressStreet: string;
+    addressCity: string;
+    addressRegion: string;
+    addressCountry: string;
+    latitude: string;
+    longitude: string;
+  };
   seo: {
     siteName: string;
     defaultTitle: string;
@@ -72,7 +85,7 @@ export interface SiteSettings {
 }
 
 export const SETTINGS_DEFAULTS: SiteSettings = {
-  brand: { name: 'stone.', tagline: 'Archival Quality', logoUrl: '' },
+  brand: { name: 'stone.', tagline: 'Archival Quality', logoUrl: '', faviconUrl: '' },
   navbar: { ctaLabel: 'Get a Quote' },
   hero: {
     headline: 'Curated\nMaterial.',
@@ -154,6 +167,19 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
   },
   categories: ['Marble', 'Granite', 'Quartzite', 'Limestone', 'Other'],
   analytics: { googleAnalyticsId: '' },
+  aeo: {
+    siteUrl: '',
+    organizationType: 'LocalBusiness',
+    organizationDescription: '',
+    foundingYear: '',
+    priceRange: '$$$',
+    addressStreet: '',
+    addressCity: '',
+    addressRegion: '',
+    addressCountry: '',
+    latitude: '',
+    longitude: '',
+  },
   seo: {
     siteName: 'stone.',
     defaultTitle: 'stone. | Archival Quality Natural Stone',

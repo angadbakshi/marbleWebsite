@@ -2,7 +2,8 @@
   "brand": {
     "name": "stone.",
     "tagline": "Archival Quality",
-    "logoUrl": ""
+    "logoUrl": "",
+    "faviconUrl": ""
   },
   "navbar": {
     "ctaLabel": "Get a Quote"
@@ -79,6 +80,19 @@
   "categories": ["Marble", "Granite", "Quartzite", "Limestone", "Other"],
   "analytics": {
     "googleAnalyticsId": ""
+  },
+  "aeo": {
+    "siteUrl": "",
+    "organizationType": "LocalBusiness",
+    "organizationDescription": "",
+    "foundingYear": "",
+    "priceRange": "$$$",
+    "addressStreet": "",
+    "addressCity": "",
+    "addressRegion": "",
+    "addressCountry": "",
+    "latitude": "",
+    "longitude": ""
   },
   "seo": {
     "siteName": "stone.",

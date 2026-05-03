@@ -17,6 +17,7 @@ import Footer from './components/Footer';
 import WhatsAppFloater from './components/WhatsAppFloater';
 import SEOHead from './components/SEOHead';
 import GoogleAnalytics from './components/GoogleAnalytics';
+import { GlobalStructuredData } from './components/StructuredData';
 import ProductPage from './pages/ProductPage';
 import BlogsPage from './pages/BlogsPage';
 import BlogPostPage from './pages/BlogPostPage';
@@ -48,6 +49,7 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] border-[16px] border-white flex flex-col relative">
       <SEOHead title={seoTitle} description={seoDesc} ogImage={seoImg} canonicalPath="/" />
+      <GlobalStructuredData />
       <Navbar />
       <main className="flex-1">
         <Hero />

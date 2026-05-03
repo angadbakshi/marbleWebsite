@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEOHead from '../components/SEOHead';
+import { ArticleStructuredData } from '../components/StructuredData';
 import { useSiteSettings } from '../context/SiteSettings';
 
 interface Blog {
@@ -63,6 +64,7 @@ export default function BlogPostPage() {
         ogType="article"
         canonicalPath={`/blog/${blog.id}`}
       />
+      <ArticleStructuredData blog={blog} />
       <Navbar />
       <main className="flex-1 max-w-3xl mx-auto w-full px-6 md:px-12 py-16">
 
