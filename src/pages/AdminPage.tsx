@@ -1250,6 +1250,10 @@ function SiteSettingsTab({
             <input className={ic} type="email" value={settings.contact.email} onChange={e => set('contact.email', e.target.value)} />
           </div>
         </div>
+        <div>
+          <label className={lc}>Google Maps Embed URL <span className="text-stone-400 normal-case">(Google Maps → Share → Embed a map → copy src URL)</span></label>
+          <input className={ic} value={settings.contact.mapsEmbedUrl ?? ''} onChange={e => set('contact.mapsEmbedUrl', e.target.value)} placeholder="https://www.google.com/maps/embed?pb=..." />
+        </div>
       </div>
 
       {/* Newsletter */}

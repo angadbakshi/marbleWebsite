@@ -23,9 +23,18 @@
     "body": "We specialize in providing slabs that serve as the foundation for architectural masterpieces.\nColor consistency, vein flow, and geological stability.",
     "imageUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuDuujVAwJlXvrKEISpst0ajOLSdTi2JbrVoWRGRTcGXlC2QB508vPHIDyhhPSboXBvj_Zq4k5iWVKAFpmVna1Og4FlkbwK-q3_x0T9uHdw8c9rjxb5_wFASPZbocHpcMKBBQcuiBwPsUt0LVz7U053i2wqxBDNpngeYa81q5MY8Ixpx5TOgfmm2xsy1luGyCQviPq1r7-NIiibpdoJKNhOJgrMPDgdDl7pktS5-FyyocZNBNc9M2MtaYhCKrYl2eNu5H4jpN7vBKgCs",
     "stats": [
-      { "label": "Exclusive Quarries", "value": "40+" },
-      { "label": "Slabs in Stock", "value": "12k" },
-      { "label": "Global Showrooms", "value": "15" }
+      {
+        "label": "Exclusive Quarries",
+        "value": "40+"
+      },
+      {
+        "label": "Slabs in Stock",
+        "value": "12k"
+      },
+      {
+        "label": "Global Showrooms",
+        "value": "15"
+      }
     ]
   },
   "contact": {
@@ -34,7 +43,8 @@
     "body": "Visit our showrooms or request a specialized technical quote for your upcoming project.\nOur consultants are available globally.",
     "address": "124 Archival Way, London EC1V",
     "phone": "+44 (0) 20 7946 0123",
-    "email": "concierge@archivalstone.com"
+    "email": "concierge@archivalstone.com",
+    "mapsEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d46167.65036642397!2d-79.66958999633788!3d43.679821977132995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x882b394ac02dd491%3A0xb41d5de9c4030ec5!2sToronto%20Pearson%20International%20Airport!5e0!3m2!1sen!2sca!4v1777829439725!5m2!1sen!2sca"
   },
   "newsletter": {
     "headline": "Subscribe to our Slab Archive",
@@ -43,41 +53,98 @@
   "footer": {
     "tagline": "Defining the intersection of geology and architecture since 1984. Curated excellence in every slab.",
     "copyright": "© 2024 Nuance Publishing Group x Archival Stone",
-    "offices": ["LDN", "MIL", "NYC"],
+    "offices": [
+      "LDN",
+      "MIL",
+      "NYC"
+    ],
     "socials": [
-      { "icon": "globe", "href": "https://www.archivalstone.com", "label": "Website" },
-      { "icon": "instagram", "href": "https://instagram.com/archivalstone", "label": "Instagram" },
-      { "icon": "mail", "href": "mailto:concierge@archivalstone.com", "label": "Email" },
-      { "icon": "linkedin", "href": "https://linkedin.com/company/archivalstone", "label": "LinkedIn" }
+      {
+        "icon": "globe",
+        "href": "https://www.archivalstone.com",
+        "label": "Website"
+      },
+      {
+        "icon": "instagram",
+        "href": "https://instagram.com/archivalstone",
+        "label": "Instagram"
+      },
+      {
+        "icon": "mail",
+        "href": "mailto:concierge@archivalstone.com",
+        "label": "Email"
+      },
+      {
+        "icon": "linkedin",
+        "href": "https://linkedin.com/company/archivalstone",
+        "label": "LinkedIn"
+      }
     ],
     "columns": [
       {
         "title": "Inventory",
         "links": [
-          { "label": "Marble", "href": "#collection" },
-          { "label": "Granite", "href": "#collection" },
-          { "label": "Quartzite", "href": "#collection" }
+          {
+            "label": "Marble",
+            "href": "#collection"
+          },
+          {
+            "label": "Granite",
+            "href": "#collection"
+          },
+          {
+            "label": "Quartzite",
+            "href": "#collection"
+          }
         ]
       },
       {
         "title": "Company",
         "links": [
-          { "label": "Sustainability", "href": "/sustainability" },
-          { "label": "Technical", "href": "/technical" },
-          { "label": "Careers", "href": "/careers" }
+          {
+            "label": "Sustainability",
+            "href": "/sustainability"
+          },
+          {
+            "label": "Technical",
+            "href": "/technical"
+          },
+          {
+            "label": "Careers",
+            "href": "/careers"
+          }
         ]
       },
       {
         "title": "Support",
         "links": [
-          { "label": "Privacy", "href": "/privacy" },
-          { "label": "Contact", "href": "#contact" },
-          { "label": "Showrooms", "href": "#contact" }
+          {
+            "label": "Privacy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Contact",
+            "href": "#contact"
+          },
+          {
+            "label": "Showrooms",
+            "href": "#contact"
+          }
         ]
       }
     ]
   },
-  "categories": ["Marble", "Granite", "Quartzite", "Limestone", "Other"],
+  "whatsapp": {
+    "number": "1234567890",
+    "message": "Hi, I'm interested in your archival stone collections. Could you provide more information?"
+  },
+  "categories": [
+    "Marble",
+    "Granite",
+    "Quartzite",
+    "Limestone",
+    "Other"
+  ],
   "analytics": {
     "googleAnalyticsId": ""
   },
@@ -100,12 +167,14 @@
     "defaultDescription": "An archival exploration into the rarest natural stone formations. Curated marble, granite, and quartzite for architectural masterpieces.",
     "defaultOgImage": "",
     "pages": {
-      "home": { "title": "", "description": "" },
-      "blog": { "title": "", "description": "" }
+      "home": {
+        "title": "",
+        "description": ""
+      },
+      "blog": {
+        "title": "",
+        "description": ""
+      }
     }
-  },
-  "whatsapp": {
-    "number": "1234567890",
-    "message": "Hi, I'm interested in your archival stone collections. Could you provide more information?"
   }
 }

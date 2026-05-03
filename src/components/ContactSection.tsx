@@ -64,6 +64,29 @@ export default function ContactSection() {
               href={`mailto:${s.contact.email}`}
             />
           </div>
+
+          {s.contact.mapsEmbedUrl && (
+            <div className="mt-12 relative overflow-hidden border border-editorial-border">
+              {/* Grayscale map embed */}
+              <div className="relative" style={{ paddingBottom: '56%' }}>
+                <iframe
+                  src={s.contact.mapsEmbedUrl}
+                  className="absolute inset-0 w-full h-full"
+                  style={{ filter: 'grayscale(1) contrast(1.05) brightness(0.97)', border: 0 }}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Location map"
+                />
+              </div>
+              {/* Subtle corner label */}
+              <div className="absolute bottom-0 left-0 bg-[#FAF9F6]/90 backdrop-blur-sm px-3 py-2 border-t border-r border-editorial-border">
+                <span className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-stone-500 flex items-center gap-1.5">
+                  <MapPin size={9} strokeWidth={2} />
+                  {s.contact.address}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
         
         <motion.div 

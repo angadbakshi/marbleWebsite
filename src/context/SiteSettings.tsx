@@ -47,6 +47,7 @@ export interface SiteSettings {
     address: string;
     phone: string;
     email: string;
+    mapsEmbedUrl?: string;
   };
   newsletter: { headline: string; body: string };
   footer: {
@@ -117,6 +118,7 @@ export const SETTINGS_DEFAULTS: SiteSettings = {
     address: '124 Archival Way, London EC1V',
     phone: '+44 (0) 20 7946 0123',
     email: 'concierge@archivalstone.com',
+    mapsEmbedUrl: '',
   },
   newsletter: {
     headline: 'Subscribe to our Slab Archive',
