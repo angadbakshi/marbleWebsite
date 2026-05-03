@@ -1,14 +1,33 @@
 import { Search, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  function goToCollection() {
+    if (location.pathname === '/') {
+      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/#collection');
+    }
+  }
+
+  function goToContact() {
+    if (location.pathname === '/') {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/#contact');
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FAF9F6] border-b border-editorial-border py-6 lg:py-8 h-auto flex items-center">
       <nav className="max-w-7xl mx-auto w-full px-6 md:px-12 flex justify-between items-baseline">
-        <div className="flex flex-col">
+        <div className="flex flex-col cursor-pointer" onClick={() => navigate('/')}>
           <span className="text-[10px] font-bold uppercase tracking-[0.4em] mb-1 opacity-40">Archival Quality</span>
           <div className="text-2xl md:text-3xl font-serif italic tracking-tighter text-editorial-text lowercase">
             stone.
@@ -16,22 +35,15 @@ export default function Navbar() {
         </div>
 
         <div className="hidden md:flex gap-x-10 items-center font-bold text-[11px] uppercase tracking-[0.2em]">
-          <a href="#collection" className="text-stone-400 hover:text-black transition-colors">Feature</a>
-          <a href="#collection" className="text-black border-b border-black pb-0.5">Marble</a>
-          <a href="/manifesto" className="text-stone-400 hover:text-black transition-colors">Manifesto</a>
-          <a href="#contact" className="text-stone-400 hover:text-black transition-colors">Showrooms</a>
+          <button onClick={goToCollection} className="text-stone-400 hover:text-black transition-colors">Collection</button>
+          <button onClick={() => navigate('/blog')} className={`transition-colors ${location.pathname.startsWith('/blog') ? 'text-black border-b border-black pb-0.5' : 'text-stone-400 hover:text-black'}`}>Journal</button>
+          <button onClick={goToContact} className="text-stone-400 hover:text-black transition-colors">Showrooms</button>
         </div>
 
         <div className="flex items-center gap-4 md:gap-8">
-          <a 
-            href="/search"
-            className="hidden lg:flex items-center gap-2 text-stone-300 cursor-pointer hover:text-black transition-colors"
-          >
-            <Search size={18} strokeWidth={2.5} />
-          </a>
           <button 
             className="hidden sm:block border border-editorial-text text-editorial-text px-8 py-3 text-[10px] font-bold tracking-[0.2em] hover:bg-black hover:text-white transition-all uppercase whitespace-nowrap"
-            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={goToContact}
           >
             Get a Quote
           </button>
@@ -53,15 +65,14 @@ export default function Navbar() {
             exit={{ opacity: 0, y: -20 }}
             className="absolute top-full left-0 w-full bg-[#FAF9F6] border-b border-editorial-border px-6 py-12 flex flex-col items-center space-y-8 md:hidden font-bold text-[11px] uppercase tracking-[0.3em]"
           >
-            <a href="#collection" className="text-black" onClick={() => setIsMobileMenuOpen(false)}>Feature</a>
-            <a href="#collection" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Marble</a>
-            <a href="/manifesto" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Manifesto</a>
-            <a href="#contact" className="text-stone-400" onClick={() => setIsMobileMenuOpen(false)}>Showrooms</a>
+            <button onClick={() => { goToCollection(); setIsMobileMenuOpen(false); }} className="text-stone-400">Collection</button>
+            <button onClick={() => { navigate('/blog'); setIsMobileMenuOpen(false); }} className="text-stone-400">Journal</button>
+            <button onClick={() => { goToContact(); setIsMobileMenuOpen(false); }} className="text-stone-400">Showrooms</button>
             <button 
               className="bg-black text-white px-10 py-4 w-full"
               onClick={() => {
                 setIsMobileMenuOpen(false);
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                goToContact();
               }}
             >
               Get a Quote
